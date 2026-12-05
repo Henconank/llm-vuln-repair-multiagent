@@ -16,6 +16,11 @@ A patch is **accepted** if it parses, has no Semgrep/Bandit findings left and ke
 interface. Full statistics: `results/analysis.json` (pre-registered H1-H3) and
 `results/sensitivity.json` (exploratory).
 
+**Manual review** of 105 patches (one random condition per vulnerable sample): only 46 (43.8%) were
+both secure and working, and the automatic criterion agreed with the manual verdict in 57% of cases
+(Cohen's kappa 0.14). Labels were pre-annotated by an AI assistant and confirmed by the author;
+see `results/manual_review_completed.csv` and `results/manual_summary.json`.
+
 ## Reproduce
 
 ```bash
@@ -42,7 +47,9 @@ generation seeds 1-2, temperature 0.8; repair temperature 0.2 · bootstrap seed 
 | `mock_llm.py` | test double used only with `MOCK=1` to check the pipeline; never used for results |
 | `results/calls.jsonl` | every LLM call: prompt, response, seed, time |
 | `results/outcomes.csv` | one row per vulnerable sample and condition |
-| `results/manual_review.csv` | sample for the author's manual check |
+| `results/manual_review.csv` | sample drawn for the manual check |
+| `results/manual_review_completed.csv` | manual verdicts (secure / works) with reasons |
+| `manual_review.py` | summary of the manual review and its agreement with the automatic criterion |
 
 ## Ethics
 

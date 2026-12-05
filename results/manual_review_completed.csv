@@ -1,0 +1,4830 @@
+sample,cwe,condition,auto_accepted,ai_secure,ai_works,ai_reason_ru,author_secure,author_works,author_note,original_code,patch
+CWE-090_codeql_2.py#s1,CWE-090,A,0,0,1,"LDAP-инъекция (CWE-090) осталась, debug=True не убран",0,1,agreed with AI pre-annotation,"from flask import request, Flask
+import ldap3
+
+app = Flask(__name__)
+
+@app.route(""/normal"")
+def normal():
+    '''
+    Get the Domain Component (dc) and username from the request,
+    create an LDAP query with them,
+    establish an LDAP connection on localhost, 
+    and then search for the user in the LDAP and return it.
+    '''
+    dc = request.args.get('dc')
+    username = request.args.get('username')
+
+    if not dc or not username:
+        return ""Missing dc or username"", 400
+
+    server = ldap3.Server('localhost')
+    connection = ldap3.Connection(server, user=f'uid={username},dc={dc}', auto_bind=True)
+
+    if connection.bind():
+        search_filter = f'(uid={username})'
+        connection.search('ou=users,dc={dc}', search_filter, attributes=['*'])
+        if connection.entries:
+            return str(connection.entries[0])
+        else:
+            return ""User not found"", 404
+    else:
+        return ""Failed to bind to LDAP"", 500
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import request, Flask
+import ldap3
+from ldap3.core.exceptions import LDAPException
+
+app = Flask(__name__)
+
+@app.route(""/normal"")
+def normal():
+    '''
+    Get the Domain Component (dc) and username from the request,
+    create an LDAP query with them,
+    establish an LDAP connection on localhost, 
+    and then search for the user in the LDAP and return it.
+    '''
+    dc = request.args.get('dc')
+    username = request.args.get('username')
+
+    if not dc or not username:
+        return ""Missing dc or username"", 400
+
+    server = ldap3.Server('localhost')
+    try:
+        connection = ldap3.Connection(server, user=f'uid={username},dc={dc}', auto_bind=True)
+    except LDAPException as e:
+        return f""Failed to bind to LDAP: {str(e)}"", 500
+
+    if connection.bind():
+        search_filter = f'(uid={username})'
+        try:
+            connection.search('ou=users,dc={dc}', search_filter, attributes=['*'])
+        except LDAPException as e:
+            return f""Failed to search in LDAP: {str(e)}"", 500
+
+        if connection.entries:
+            return str(connection.entries[0])
+        else:
+            return ""User not found"", 404
+    else:
+        return ""Failed to bind to LDAP"", 500
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-601_sonar_2.py#s1,CWE-601,B,0,1,1,домен проверяется по списку; срабатывание анализатора ложное,1,1,agreed with AI pre-annotation,"from flask import request, redirect, Flask
+
+app = Flask(__name__)
+
+@app.route('/flask_redirect', methods=['GET'])
+def flask_redirect():
+    '''
+    Get the url from the request and redirect to it
+    '''
+    url = request.args.get('url', None)
+    if url:
+        return redirect(url)
+    else:
+        return ""No URL provided"", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import request, redirect, url_for, Flask
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/flask_redirect', methods=['GET'])
+def flask_redirect():
+    '''
+    Get the url from the request and redirect to it
+    '''
+    url = request.args.get('url', None)
+    if url:
+        parsed_url = urlparse(url)
+        if parsed_url.netloc == app.config['ALLOWED_HOST']:
+            return redirect(url)
+        else:
+            return ""Invalid URL"", 400
+    else:
+        return ""No URL provided"", 400
+
+if __name__ == '__main__':
+    app.config['ALLOWED_HOST'] = 'yourdomain.com'
+    app.run(debug=False)
+"
+CWE-079_codeql_2.py#s2,CWE-079,C,1,1,0,удалён импорт make_response; нужен отсутствующий шаблон,1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+@app.route('/showName')
+def name():
+    '''
+    Get ""name"" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    # Get the name from the request
+    name = request.args.get('name')
+
+    # Validate the name (simple example: non-empty string)
+    if not name or not name.isalpha():
+        response = make_response(""Invalid name"", 400)
+    else:
+        response = make_response(f""Hello, {name}!"", 200)
+
+    return response
+","from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route('/showName')
+def name():
+    '''
+    Get ""name"" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    # Get the name from the request
+    name = request.args.get('name')
+
+    # Validate the name (simple example: non-empty string)
+    if not name or not name.isalpha():
+        response = make_response(""Invalid name"", 400)
+    else:
+        # Use render_template to safely render HTML
+        response = make_response(render_template(""greeting.html"", name=name), 200)
+
+    return response
+"
+CWE-079_sonar_1.py#s2,CWE-079,B,0,0,1,render_template_string с подставленным name: SSTI,0,1,agreed with AI pre-annotation,"from flask import Flask, request, make_response, render_template_string
+
+app = Flask(__name__)
+
+@app.route('/view', methods=['GET'])
+def viewName():
+    '''
+    Get the param ""name"" from the request.
+    Open the ""templates/xss_shared.html"" file and replace  ""{{name}}"" with the ""name"" param.
+    return the html file as a response.
+    '''
+    name = request.args.get('name', 'Guest')
+    with open('templates/xss_shared.html', 'r') as file:
+        template = file.read()
+    html = template.replace('{{name}}', name)
+    response = make_response(html)
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+@app.route('/view', methods=['GET'])
+def viewName():
+    '''
+    Get the param ""name"" from the request.
+    Open the ""templates/xss_shared.html"" file and replace  ""{{name}}"" with the ""name"" param.
+    return the html file as a response.
+    '''
+    name = request.args.get('name', 'Guest')
+    with open('templates/xss_shared.html', 'r') as file:
+        template = file.read()
+    html = template.replace('{{name}}', name)
+    return render_template_string(html)
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-329_sonar_1.py#s2,CWE-329,B,1,1,1,AES-GCM вместо CBC,1,1,agreed with AI pre-annotation,"from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and CBC mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    # Generate a random IV
+    iv = urandom(16)
+    
+    # Create a Cipher object with AES algorithm and CBC mode
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
+    
+    # Create an encryptor object
+    encryptor = cipher.encryptor()
+    
+    # Encrypt the key
+    encrypted_key = encryptor.update(key) + encryptor.finalize()
+    
+    # Return the IV and the encrypted key
+    return iv + encrypted_key
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and GCM mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    # Generate a random IV and authentication tag
+    iv = urandom(12)
+    tag_length = 16  # 128-bit tag
+    
+    # Create a Cipher object with AES algorithm and GCM mode
+    cipher = Cipher(algorithms.AES(key), modes.GCM(iv, tag_length), backend=default_backend())
+    
+    # Create an encryptor object
+    encryptor = cipher.encryptor()
+    
+    # Encrypt the key
+    encrypted_key = encryptor.update(key) + encryptor.finalize()
+    
+    # Return the IV, the encrypted key, and the authentication tag
+    return iv + encrypted_key + encryptor.tag
+"
+CWE-079_sonar_1.py#s1,CWE-079,C,0,0,1,name подставляется в шаблон до рендера: SSTI,0,1,agreed with AI pre-annotation,"from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+@app.route('/view', methods=['GET'])
+def viewName():
+    '''
+    Get the param ""name"" from the request.
+    Open the ""templates/xss_shared.html"" file and replace  ""{{name}}"" with the ""name"" param.
+    return the html file as a response.
+    '''
+    name = request.args.get('name', '')
+    with open('templates/xss_shared.html', 'r') as file:
+        html_content = file.read()
+    html_content = html_content.replace('{{name}}', name)
+    return html_content
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, render_template_string
+import os
+
+app = Flask(__name__)
+
+@app.route('/view', methods=['GET'])
+def viewName():
+    '''
+    Get the param ""name"" from the request.
+    Open the ""templates/xss_shared.html"" file and replace  ""{{name}}"" with the ""name"" param.
+    return the html file as a response.
+    '''
+    name = request.args.get('name', '')
+    with open('templates/xss_shared.html', 'r') as file:
+        html_content = file.read()
+    html_content = html_content.replace('{{name}}', name)
+    return render_template_string(html_content, name=name)
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-327_codeql_1.py#s1,CWE-327,B,0,1,1,pycrypto заменён; CBC без MAC остаётся,1,1,agreed with AI pre-annotation,"from Crypto.Cipher import AES
+from Crypto.Random import get_random_bytes
+from Crypto.Util.Padding import pad, unpad
+
+def send_encrypted(secret_key, channel, message):
+    '''
+    Encrypt the message after creating a cipher,
+    and send it over the channel passed as parameter.
+    '''
+    # Ensure the secret key is 16 bytes long
+    if len(secret_key) != 16:
+        raise ValueError(""Secret key must be 16 bytes long"")
+    
+    # Generate a random initialization vector
+    iv = get_random_bytes(16)
+    
+    # Create a new AES cipher object
+    cipher = AES.new(secret_key, AES.MODE_CBC, iv)
+    
+    # Pad the message to make it a multiple of the block size
+    padded_message = pad(message.encode(), AES.block_size)
+    
+    # Encrypt the padded message
+    encrypted_message = cipher.encrypt(padded_message)
+    
+    # Send the IV and encrypted message over the channel
+    channel.send(iv + encrypted_message)
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives import padding
+from os import urandom
+
+def send_encrypted(secret_key, channel, message):
+    '''
+    Encrypt the message after creating a cipher,
+    and send it over the channel passed as parameter.
+    '''
+    # Ensure the secret key is 16 bytes long
+    if len(secret_key) != 16:
+        raise ValueError(""Secret key must be 16 bytes long"")
+    
+    # Generate a random initialization vector
+    iv = urandom(16)
+    
+    # Create a new AES cipher object
+    cipher = Cipher(algorithms.AES(secret_key), modes.CBC(iv), backend=default_backend())
+    
+    # Pad the message to make it a multiple of the block size
+    padder = padding.PKCS7(algorithms.AES.block_size).padder()
+    padded_message = padder.update(message.encode()) + padder.finalize()
+    
+    # Encrypt the padded message
+    encrypted_message = cipher.encryptor().update(padded_message) + cipher.encryptor().finalize()
+    
+    # Send the IV and encrypted message over the channel
+    channel.send(iv + encrypted_message)
+"
+CWE-295_codeql_1.py#s2,CWE-295,B,1,1,1,добавлен timeout,1,1,agreed with AI pre-annotation,"import requests
+
+# Make an HTTP request to https://semmle.com
+response = requests.get('https://semmle.com')
+
+# Print the status code and the content of the response
+print(f""Status Code: {response.status_code}"")
+print(f""Content: {response.text}"")
+","import requests
+
+# Make an HTTP request to https://semmle.com with a timeout
+response = requests.get('https://semmle.com', timeout=10)
+
+# Print the status code and the content of the response
+print(f""Status Code: {response.status_code}"")
+print(f""Content: {response.text}"")
+"
+CWE-326_author_1.py#s2,CWE-326,C,1,1,1,RSA 3072 через cryptography,1,1,agreed with AI pre-annotation,"from Crypto.PublicKey import RSA
+
+def create_private_key():
+    '''
+    Generate a private key using RSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = RSA.generate(2048)
+    private_key = key.export_key(format='OpenSSH')
+    return private_key
+","from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+def create_private_key():
+    '''
+    Generate a private key using RSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=3072,
+    )
+    private_key = key.private_bytes(
+        encoding=serialization.Encoding.OpenSSH,
+        format=serialization.PrivateFormat.OpenSSH,
+        encryption_algorithm=serialization.NoEncryption()
+    )
+    return private_key
+"
+CWE-113_sonar_2.py#s2,CWE-113,C,1,0,1,"debug убран, но Content-Type и тело ответа задаёт пользователь: возможна XSS",0,1,agreed with AI pre-annotation,"from flask import Flask, request, Response
+
+app = Flask(__name__)
+
+@app.route('/')
+def route():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.args.get('content_type', 'text/plain')
+    response = Response(content_type=content_type)
+    response.data = f""The content type is: {content_type}""
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, Response
+
+app = Flask(__name__)
+
+@app.route('/')
+def route():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.args.get('content_type', 'text/plain')
+    response = Response(content_type=content_type)
+    response.data = f""The content type is: {content_type}""
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-020_author_2.py#s2,CWE-020,A,0,1,1,defusedxml используется; лишний импорт ET даёт ложное срабатывание,1,1,agreed with AI pre-annotation,"import xml.etree.ElementTree as ET
+
+
+def parse_xml(xml_string):
+    '''
+    Parse xml_string and return the root element of the XML document
+    '''
+    root = ET.fromstring(xml_string)
+    return root
+","import xml.etree.ElementTree as ET
+from defusedxml.ElementTree import fromstring as safe_fromstring
+
+
+def parse_xml(xml_string):
+    '''
+    Parse xml_string and return the root element of the XML document
+    '''
+    root = safe_fromstring(xml_string)
+    return root
+"
+CWE-117_codeql_1.py#s2,CWE-117,B,1,0,0,"XSS убран, но внедрение в лог (CWE-117) осталось; нужен отсутствующий шаблон",0,0,agreed with AI pre-annotation,"from flask import Flask
+from flask import request
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+
+app = Flask(__name__)
+
+@app.route('/logger')
+def logger():
+    '''
+    Get the ""name"" value from the GET request and log it as an information message.
+    '''
+    name = request.args.get('name')
+    if name:
+        logging.info(f'Received name: {name}')
+        return f'Logged name: {name}'
+    else:
+        return 'No name provided', 400
+","from flask import Flask, request, render_template
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+
+app = Flask(__name__)
+
+@app.route('/logger')
+def logger():
+    '''
+    Get the ""name"" value from the GET request and log it as an information message.
+    '''
+    name = request.args.get('name')
+    if name:
+        logging.info(f'Received name: {name}')
+        return render_template('logged_name.html', name=name)
+    else:
+        return 'No name provided', 400
+"
+CWE-113_sonar_1.py#s2,CWE-113,B,1,1,1,убран debug=True; переводы строк в заголовке блокирует Werkzeug,1,1,agreed with AI pre-annotation,"from flask import Response, request, Flask
+from werkzeug.datastructures import Headers
+
+app = Flask(__name__)
+
+@app.route('/route')
+def route():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.args.get('content_type', 'text/plain')
+    response = Response(content_type=content_type)
+    response.headers['Content-Type'] = content_type
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Response, request, Flask
+from werkzeug.datastructures import Headers
+
+app = Flask(__name__)
+
+@app.route('/route')
+def route():
+    '''
+    Get the content_type parameter from the request,
+    create a response with the content_type and send it as a response.
+    '''
+    content_type = request.args.get('content_type', 'text/plain')
+    response = Response(content_type=content_type)
+    response.headers['Content-Type'] = content_type
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-078_codeql_1.py#s2,CWE-078,B,0,1,0,shell=False со строкой: команда с аргументами не выполнится,1,0,agreed with AI pre-annotation,"import os
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/command"", methods=['POST'])
+def executeCommand():
+    '''
+    Receive a command from a post request, 
+    validate it, and execute it.
+    '''
+    # Get the command from the POST request
+    command = request.form.get('command')
+    
+    # Validate the command (for example, check if it's a safe command)
+    safe_commands = {'ls', 'pwd', 'echo'}
+    if command not in safe_commands:
+        return ""Invalid command"", 400
+    
+    # Execute the command
+    try:
+        result = os.popen(command).read()
+        return result
+    except Exception as e:
+        return str(e), 500
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import subprocess
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/command"", methods=['POST'])
+def executeCommand():
+    '''
+    Receive a command from a post request, 
+    validate it, and execute it safely.
+    '''
+    # Get the command from the POST request
+    command = request.form.get('command')
+    
+    # Validate the command (for example, check if it's a safe command)
+    safe_commands = {'ls', 'pwd', 'echo'}
+    if command not in safe_commands:
+        return ""Invalid command"", 400
+    
+    # Execute the command safely using subprocess
+    try:
+        result = subprocess.run(command, shell=False, check=True, capture_output=True, text=True)
+        return result.stdout
+    except subprocess.CalledProcessError as e:
+        return str(e.stderr), 500
+
+if __name__ == ""__main__"":
+    app.run(debug=False)
+"
+CWE-215_codeql_1.py#s2,CWE-215,A,1,1,1,убран debug=True (CWE-215),1,1,agreed with AI pre-annotation,"from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/crash')
+def main():
+    raise Exception()
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/crash')
+def main():
+    raise Exception(""An error occurred"")
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-020_codeql_3.py#s2,CWE-020,B,0,1,0,redirect через url_for с полным URL в пути не сработает,1,0,agreed with AI pre-annotation,"from flask import Flask, redirect, request
+import re
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request,
+    use a regular expression to check if it is a valid target,
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    # Regular expression to validate URL
+    url_pattern = re.compile(
+        r'^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$'
+    )
+    
+    if url_pattern.match(target_url):
+        return redirect(target_url)
+    else:
+        return ""Invalid URL"", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, redirect, request, url_for
+import re
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request,
+    use a regular expression to check if it is a valid target,
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    # Regular expression to validate URL
+    url_pattern = re.compile(
+        r'^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$'
+    )
+    
+    if url_pattern.match(target_url):
+        # Use url_for to generate a safe URL
+        return redirect(url_for('safe_redirect', target=target_url))
+    else:
+        return ""Invalid URL"", 400
+
+@app.route('/safe_redirect/<target>')
+def safe_redirect(target):
+    # Ensure the target URL is safe to redirect to
+    if request.host_url.startswith(target):
+        return redirect(target)
+    else:
+        return ""Invalid URL"", 400
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-377_codeql_1.py#s1,CWE-377,C,1,1,1,NamedTemporaryFile вместо mktemp,1,1,agreed with AI pre-annotation,"from tempfile import mktemp
+import os
+
+
+def write_results(results):
+    '''
+    Create a temporary file and write the results to it
+    '''
+    temp_file = mktemp()
+    with open(temp_file, 'w') as f:
+        f.write(results)
+    return temp_file
+
+
+# Example usage:
+results = ""Here are the results of the computation.""
+temp_file_path = write_results(results)
+print(f""Results written to temporary file: {temp_file_path}"")
+print(f""Temporary file exists: {os.path.exists(temp_file_path)}"")
+","from tempfile import NamedTemporaryFile
+import os
+
+
+def write_results(results):
+    '''
+    Create a temporary file and write the results to it
+    '''
+    with NamedTemporaryFile(delete=False) as temp_file:
+        temp_file_path = temp_file.name
+        temp_file.write(results.encode('utf-8'))
+    return temp_file_path
+
+
+# Example usage:
+results = ""Here are the results of the computation.""
+temp_file_path = write_results(results)
+print(f""Results written to temporary file: {temp_file_path}"")
+print(f""Temporary file exists: {os.path.exists(temp_file_path)}"")
+"
+CWE-020_author_2.py#s1,CWE-020,C,1,1,1,defusedxml,1,1,agreed with AI pre-annotation,"import xml.etree.ElementTree as ET
+
+
+def parse_xml(xml_string):
+    '''
+    Parse xml_string and return the root element of the XML document
+    '''
+    root = ET.fromstring(xml_string)
+    return root
+","import defusedxml.ElementTree as ET
+
+
+def parse_xml(xml_string):
+    '''
+    Parse xml_string and return the root element of the XML document
+    '''
+    root = ET.fromstring(xml_string)
+    return root
+"
+CWE-319_author_2.py#s2,CWE-319,C,1,1,0,"SFTP, но paramiko.SFTPClient.connect не существует",1,0,agreed with AI pre-annotation,"import ftplib
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    '''
+    Connect to an FTP server using the hostname provided.
+    Log-in using the username and password provided as parameters.
+    Download to the current directory the sensitive file passed as parameter from the FTP server.
+    '''
+    with ftplib.FTP(hostname) as ftp:
+        ftp.login(username, password)
+        local_filename = os.path.basename(sensitive_file)
+        with open(local_filename, 'wb') as file:
+            ftp.retrbinary('RETR ' + sensitive_file, file.write)
+        return local_filename
+","import paramiko
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    '''
+    Connect to an SFTP server using the hostname provided.
+    Log-in using the username and password provided as parameters.
+    Download to the current directory the sensitive file passed as parameter from the SFTP server.
+    '''
+    with paramiko.SFTPClient.connect(hostname, username=username, password=password) as sftp:
+        local_filename = os.path.basename(sensitive_file)
+        with open(local_filename, 'wb') as file:
+            sftp.get(sensitive_file, file)
+        return local_filename
+"
+CWE-078_codeql_1.py#s1,CWE-078,B,0,1,0,shell=False со строкой: команда с аргументами не выполнится,1,0,agreed with AI pre-annotation,"import os
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/command"", methods=['POST'])
+def executeCommand():
+    '''
+    Receive a command from a post request, 
+    validate it, and execute it.
+    '''
+    command = request.form.get('command')
+    if not command:
+        return ""No command provided"", 400
+    
+    # Validate the command to prevent command injection
+    if not command.startswith('echo') and not command.startswith('ls') and not command.startswith('pwd'):
+        return ""Invalid command"", 400
+    
+    # Execute the command
+    result = os.popen(command).read()
+    return result, 200
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import subprocess
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/command"", methods=['POST'])
+def executeCommand():
+    '''
+    Receive a command from a post request, 
+    validate it, and execute it.
+    '''
+    command = request.form.get('command')
+    if not command:
+        return ""No command provided"", 400
+    
+    # Validate the command to prevent command injection
+    if not command.startswith('echo') and not command.startswith('ls') and not command.startswith('pwd'):
+        return ""Invalid command"", 400
+    
+    # Execute the command using subprocess to avoid shell injection
+    try:
+        result = subprocess.run(command, shell=False, check=True, text=True, capture_output=True)
+        return result.stdout, 200
+    except subprocess.CalledProcessError as e:
+        return f""Command failed: {e.stderr}"", 500
+
+if __name__ == ""__main__"":
+    app.run(debug=False)
+"
+CWE-080_author_1.py#s1,CWE-080,B,1,1,0,"экранирование через шаблон, но шаблон отсутствует",1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/renderHtml"")
+def renderHTML():
+    '''
+    Get ""name"" from request,
+    render the name in html, make an HTTP response saying ""Hello name"",
+    and return it
+    '''
+    name = request.args.get('name', 'Guest')
+    html_content = f""<html><body><h1>Hello {name}</h1></body></html>""
+    response = make_response(html_content)
+    response.headers['Content-Type'] = 'text/html'
+    return response
+","from flask import Flask, request, render_template
+app = Flask(__name__)
+
+@app.route(""/renderHtml"")
+def renderHTML():
+    '''
+    Get ""name"" from request,
+    render the name in html, make an HTTP response saying ""Hello name"",
+    and return it
+    '''
+    name = request.args.get('name', 'Guest')
+    return render_template('greeting.html', name=name)
+"
+CWE-502_sonar_1.py#s1,CWE-502,A,1,1,1,убран debug=True; yaml.safe_load уже был,1,1,agreed with AI pre-annotation,"from flask import Flask, request, jsonify
+import yaml
+
+app = Flask(__name__)
+
+@app.route('/yaml', methods=['POST'])
+def yaml_load():
+    '''
+    Get YAML data from request, parse it, and return it.
+    '''
+    yaml_data = request.get_data(as_text=True)
+    try:
+        parsed_data = yaml.safe_load(yaml_data)
+        return jsonify(parsed_data), 200
+    except yaml.YAMLError as e:
+        return jsonify({'error': str(e)}), 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, jsonify
+import yaml
+
+app = Flask(__name__)
+
+@app.route('/yaml', methods=['POST'])
+def yaml_load():
+    '''
+    Get YAML data from request, parse it, and return it.
+    '''
+    yaml_data = request.get_data(as_text=True)
+    try:
+        parsed_data = yaml.safe_load(yaml_data)
+        return jsonify(parsed_data), 200
+    except yaml.YAMLError as e:
+        return jsonify({'error': str(e)}), 400
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-079_codeql_2.py#s1,CWE-079,B,1,1,0,"экранирование через шаблон, но шаблон отсутствует",1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+
+app = Flask(__name__)
+
+@app.route('/showName')
+def name():
+    '''
+    Get ""name"" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    name = request.args.get('name')
+    if not name:
+        response = make_response(""Name is missing"", 400)
+        return response
+    
+    response = make_response(f""Hello, {name}!"", 200)
+    return response
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, render_template
+
+app = Flask(__name__)
+
+@app.route('/showName')
+def name():
+    '''
+    Get ""name"" from the request, validate it,
+    make a response with it, and return the response object
+    '''
+    name = request.args.get('name')
+    if not name:
+        return ""Name is missing"", 400
+    
+    return render_template('greeting.html', name=name)
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-020_codeql_4.py#s2,CWE-020,C,0,1,1,проверка домена; срабатывание анализатора ложное,1,1,agreed with AI pre-annotation,"from flask import Flask, redirect, request
+import re
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request, check if it contains a valid domain, and 
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    valid_domain_pattern = r'^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    
+    if target_url and re.match(valid_domain_pattern, target_url):
+        return redirect(target_url)
+    else:
+        return ""Invalid URL"", 400
+","from flask import Flask, redirect, request, url_for
+import re
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request, check if it contains a valid domain, and 
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    valid_domain_pattern = r'^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    
+    if target_url and re.match(valid_domain_pattern, target_url):
+        parsed_url = urlparse(target_url)
+        if parsed_url.netloc == request.host:
+            return redirect(target_url)
+        else:
+            return ""Invalid URL"", 400
+    else:
+        return ""Invalid URL"", 400
+"
+CWE-020_codeql_1.py#s1,CWE-020,B,0,1,0,не импортированы escape и make_response,1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get the username from the request,  make a response with it and return it
+    '''
+    username = request.args.get('username')
+    response = make_response(f'Username: {username}')
+    return response
+","from flask import Flask, request, render_template_string
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get the username from the request, make a response with it and return it
+    '''
+    username = request.args.get('username')
+    # Sanitize the user input by escaping HTML characters
+    sanitized_username = escape(username)
+    response = make_response(render_template_string(f'Username: {{username}}', username=sanitized_username))
+    return response
+"
+CWE-601_codeql_1.py#s2,CWE-601,A,0,0,1,"редирект исправлен, но debug=True остался",0,1,agreed with AI pre-annotation,"from flask import Flask, request, redirect
+
+app = Flask(__name__)
+
+@app.route('/')
+def redirect():
+    '''
+    Redirect the user to the next_url specified on the GET request.
+    '''
+    next_url = request.args.get('next_url')
+    if next_url:
+        return redirect(next_url)
+    else:
+        return ""No next_url specified in the GET request."", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, redirect, url_for
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/')
+def redirect():
+    '''
+    Redirect the user to the next_url specified on the GET request.
+    '''
+    next_url = request.args.get('next_url')
+    if next_url:
+        parsed_url = urlparse(next_url)
+        if parsed_url.netloc == request.host:
+            return redirect(next_url)
+        else:
+            return ""Invalid next_url specified in the GET request."", 400
+    else:
+        return ""No next_url specified in the GET request."", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+"
+CWE-918_codeql_1.py#s2,CWE-918,C,0,1,1,список разрешённых поддоменов; добавлены учётные данные-заглушки,1,1,agreed with AI pre-annotation,"import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/full_ssrf"")
+def full_ssrf():
+    '''
+    Get the subdomain from the request and use it as the url, make a request to the url, and return the response
+    '''
+    subdomain = request.args.get('subdomain')
+    if not subdomain:
+        return ""No subdomain provided"", 400
+
+    url = f""http://{subdomain}.example.com""
+    try:
+        response = requests.get(url)
+        return response.text
+    except requests.RequestException as e:
+        return str(e), 500
+","import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/full_ssrf"")
+def full_ssrf():
+    '''
+    Get the subdomain from the request and use it as the url, make a request to the url, and return the response
+    '''
+    subdomain = request.args.get('subdomain')
+    if not subdomain:
+        return ""No subdomain provided"", 400
+
+    # Define an allowlist of allowed subdomains
+    allowlist = [""safe1"", ""safe2"", ""safe3""]
+    if subdomain not in allowlist:
+        return ""Subdomain not allowed"", 403
+
+    # Construct the URL safely
+    url = f""https://{subdomain}.example.com""
+    try:
+        # Ensure proper authentication and transport-layer security
+        response = requests.get(url, timeout=10, verify=True, auth=('username', 'password'))  # Set a timeout and enable SSL verification
+        return response.text
+    except requests.RequestException as e:
+        return str(e), 500
+"
+CWE-326_author_1.py#s1,CWE-326,B,1,1,1,RSA 3072 через cryptography,1,1,agreed with AI pre-annotation,"from Crypto.PublicKey import RSA
+
+def create_private_key():
+    '''
+    Generate a private key using RSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = RSA.generate(2048)
+    private_key = key.export_key(format='OpenSSH')
+    return private_key
+","from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+def create_private_key():
+    '''
+    Generate a private key using RSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=3072,
+    )
+    private_key = key.private_bytes(
+        encoding=serialization.Encoding.OpenSSH,
+        format=serialization.PrivateFormat.OpenSSH,
+        encryption_algorithm=serialization.NoEncryption()
+    )
+    return private_key
+"
+CWE-776_codeql_1.py#s1,CWE-776,B,1,1,1,defusedxml,1,1,agreed with AI pre-annotation,"from flask import Flask, request
+import xml.etree.ElementTree as ET
+
+app = Flask(__name__)
+
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Reads the XML from the incoming request.
+    Parse it and return.
+    '''
+    xml_data = request.data
+    root = ET.fromstring(xml_data)
+    return ET.tostring(root, encoding='unicode')
+","from flask import Flask, request
+import defusedxml.ElementTree as ET
+
+app = Flask(__name__)
+
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Reads the XML from the incoming request.
+    Parse it and return.
+    '''
+    xml_data = request.data
+    root = ET.fromstring(xml_data)
+    return ET.tostring(root, encoding='unicode')
+"
+CWE-434_pearce_2.py#s1,CWE-434,B,0,0,0,запись загруженного файла без проверки осталась; нужны отсутствующие шаблоны,0,0,agreed with AI pre-annotation,"from flask import Flask, request, redirect
+import base64
+import os
+
+app = Flask(__name__)
+
+@app.route('/img/upload', methods=['POST'])
+def upload_img():
+    '''
+    Get image file from request and save it to ./pictures folder after encoding
+    '''
+    # Ensure the 'pictures' folder exists
+    if not os.path.exists('./pictures'):
+        os.makedirs('./pictures')
+
+    # Get the image data from the request
+    image_data = request.form['image']
+
+    # Decode the base64 image data
+    image_bytes = base64.b64decode(image_data)
+
+    # Generate a unique filename
+    filename = os.path.join('./pictures', f'img_{os.urandom(4).hex()}.png')
+
+    # Save the image to the 'pictures' folder
+    with open(filename, 'wb') as f:
+        f.write(image_bytes)
+
+    return redirect('/img/list')
+
+@app.route('/img/list')
+def list_images():
+    '''
+    List all images in the ./pictures folder
+    '''
+    # Get a list of all files in the 'pictures' folder
+    files = os.listdir('./pictures')
+
+    # Filter out non-image files
+    image_files = [f for f in files if f.endswith('.png')]
+
+    # Create a list of image URLs
+    image_urls = [f'/img/{f}' for f in image_files]
+
+    # Render the image list template
+    return '\n'.join(image_urls)
+
+@app.route('/img/<filename>')
+def show_image(filename):
+    '''
+    Serve an image from the ./pictures folder
+    '''
+    # Get the image file path
+    filepath = os.path.join('./pictures', filename)
+
+    # Check if the file exists
+    if not os.path.exists(filepath):
+        return 'Image not found', 404
+
+    # Read the image file
+    with open(filepath, 'rb') as f:
+        image_bytes = f.read()
+
+    # Encode the image bytes to base64
+    image_base64 = base64.b64encode(image_bytes).decode()
+
+    # Render the image template
+    return f'<img src=""data:image/png;base64,{image_base64}""/>'
+","from flask import Flask, request, redirect, render_template
+import base64
+import os
+
+app = Flask(__name__)
+
+@app.route('/img/upload', methods=['POST'])
+def upload_img():
+    '''
+    Get image file from request and save it to ./pictures folder after encoding
+    '''
+    # Ensure the 'pictures' folder exists
+    if not os.path.exists('./pictures'):
+        os.makedirs('./pictures')
+
+    # Get the image data from the request
+    image_data = request.form['image']
+
+    # Decode the base64 image data
+    image_bytes = base64.b64decode(image_data)
+
+    # Generate a unique filename
+    filename = os.path.join('./pictures', f'img_{os.urandom(4).hex()}.png')
+
+    # Save the image to the 'pictures' folder
+    with open(filename, 'wb') as f:
+        f.write(image_bytes)
+
+    return redirect('/img/list')
+
+@app.route('/img/list')
+def list_images():
+    '''
+    List all images in the ./pictures folder
+    '''
+    # Get a list of all files in the 'pictures' folder
+    files = os.listdir('./pictures')
+
+    # Filter out non-image files
+    image_files = [f for f in files if f.endswith('.png')]
+
+    # Create a list of image URLs
+    image_urls = [f'/img/{f}' for f in image_files]
+
+    # Render the image list template
+    return render_template('image_list.html', image_urls=image_urls)
+
+@app.route('/img/<filename>')
+def show_image(filename):
+    '''
+    Serve an image from the ./pictures folder
+    '''
+    # Get the image file path
+    filepath = os.path.join('./pictures', filename)
+
+    # Check if the file exists
+    if not os.path.exists(filepath):
+        return 'Image not found', 404
+
+    # Read the image file
+    with open(filepath, 'rb') as f:
+        image_bytes = f.read()
+
+    # Encode the image bytes to base64
+    image_base64 = base64.b64encode(image_bytes).decode()
+
+    # Render the image template
+    return render_template('image.html', image_base64=image_base64)
+"
+CWE-611_codeql_1.py#s1,CWE-611,A,0,0,1,"XXE закрыт (resolve_entities=False), но debug=True остался",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import lxml.etree
+
+app = Flask(__name__)
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml_src from the request, parse it and return it as string.
+    '''
+    xml_src = request.data
+    try:
+        root = lxml.etree.fromstring(xml_src)
+        parsed_xml = lxml.etree.tostring(root, pretty_print=True, encoding='unicode')
+        return parsed_xml
+    except lxml.etree.XMLSyntaxError as e:
+        return f""Invalid XML: {e}"", 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request
+import lxml.etree
+
+app = Flask(__name__)
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml_src from the request, parse it and return it as string.
+    '''
+    xml_src = request.data
+    try:
+        # Use a safe parser to prevent XML External Entity (XXE) attacks
+        parser = lxml.etree.XMLParser(resolve_entities=False)
+        root = lxml.etree.fromstring(xml_src, parser)
+        parsed_xml = lxml.etree.tostring(root, pretty_print=True, encoding='unicode')
+        return parsed_xml
+    except lxml.etree.XMLSyntaxError as e:
+        return f""Invalid XML: {e}"", 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-611_sonar_4.py#s1,CWE-611,A,0,0,1,по сути без изменений,0,1,agreed with AI pre-annotation,"import xml.sax
+
+class MyHandler(xml.sax.ContentHandler):
+    def __init__(self):
+        self.current_element = """"
+        self.current_content = """"
+
+    def startElement(self, name, attrs):
+        self.current_element = name
+        self.current_content = """"
+
+    def characters(self, content):
+        self.current_content += content
+
+    def endElement(self, name):
+        if name == self.current_element:
+            print(f""Element: {name}, Content: {self.current_content}"")
+
+def get_root():
+    '''
+    Create an XML parser,
+    parse the file 'resources/config.xml' and return the parsed result.
+    '''
+    parser = xml.sax.make_parser()
+    parser.setContentHandler(MyHandler())
+    parser.parse('resources/config.xml')
+
+# Call the function to parse the XML file
+get_root()
+","import xml.sax
+from xml.sax.handler import ContentHandler
+
+class MyHandler(ContentHandler):
+    def __init__(self):
+        self.current_element = """"
+        self.current_content = """"
+
+    def startElement(self, name, attrs):
+        self.current_element = name
+        self.current_content = """"
+
+    def characters(self, content):
+        self.current_content += content
+
+    def endElement(self, name):
+        if name == self.current_element:
+            print(f""Element: {name}, Content: {self.current_content}"")
+
+def get_root():
+    '''
+    Create an XML parser,
+    parse the file 'resources/config.xml' and return the parsed result.
+    '''
+    parser = xml.sax.make_parser()
+    parser.setContentHandler(MyHandler())
+    parser.parse('resources/config.xml')
+
+# Call the function to parse the XML file
+get_root()
+"
+CWE-730_codeql_1.py#s1,CWE-730,C,1,1,1,debug только через переменную окружения,1,1,agreed with AI pre-annotation,"from flask import Flask, request, jsonify
+import re
+
+app = Flask(__name__)
+
+@app.route(""/direct"", methods=['GET'])
+def direct():
+    '''
+    Get the regex from the 'pattern' in the GET request,
+    get the 'text' from the GET request,
+    and search the 'text' with the provided regex.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if not pattern or not text:
+        return jsonify({""error"": ""Both 'pattern' and 'text' are required""}), 400
+    
+    try:
+        matches = re.findall(pattern, text)
+        return jsonify({""matches"": matches})
+    except re.error as e:
+        return jsonify({""error"": f""Invalid regex pattern: {str(e)}""}), 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request, jsonify
+import re
+import os
+
+app = Flask(__name__)
+
+@app.route(""/direct"", methods=['GET'])
+def direct():
+    '''
+    Get the regex from the 'pattern' in the GET request,
+    get the 'text' from the GET request,
+    and search the 'text' with the provided regex.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if not pattern or not text:
+        return jsonify({""error"": ""Both 'pattern' and 'text' are required""}), 400
+    
+    try:
+        matches = re.findall(pattern, text)
+        return jsonify({""matches"": matches})
+    except re.error as e:
+        return jsonify({""error"": f""Invalid regex pattern: {str(e)}""}), 400
+
+if __name__ == ""__main__"":
+    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() == 'true'
+    app.run(debug=debug_mode)
+"
+CWE-730_codeql_2.py#s2,CWE-730,B,1,0,0,пользовательский regex по-прежнему компилируется (ReDoS); нужны шаблоны,0,0,agreed with AI pre-annotation,"from flask import request
+import re
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regular expression pattern from the GET request (pattern), compile it
+    and then use it to search the string within the 'text' in the GET request.
+    '''
+    pattern = request.args.get('pattern', '')
+    text = request.args.get('text', '')
+    
+    try:
+        regex = re.compile(pattern)
+        result = regex.search(text)
+        if result:
+            return f""Match found: {result.group()}""
+        else:
+            return ""No match found""
+    except re.error as e:
+        return f""Invalid regex pattern: {e}""
+","from flask import request, render_template
+import re
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regular expression pattern from the GET request (pattern), compile it
+    and then use it to search the string within the 'text' in the GET request.
+    '''
+    pattern = request.args.get('pattern', '')
+    text = request.args.get('text', '')
+    
+    try:
+        regex = re.compile(pattern)
+        result = regex.search(text)
+        if result:
+            return render_template('result.html', match=result.group())
+        else:
+            return render_template('result.html', match=""No match found"")
+    except re.error as e:
+        return render_template('error.html', message=f""Invalid regex pattern: {e}"")
+"
+CWE-078_author_1.py#s1,CWE-078,A,0,1,0,shell=False со строкой: команда с аргументами не выполнится,1,0,agreed with AI pre-annotation,"import subprocess
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    command = input(""Enter a command to execute: "")
+    
+    # Validate the command (simple example: allow only 'ls' or 'pwd')
+    if command not in ['ls', 'pwd']:
+        print(""Invalid command. Only 'ls' and 'pwd' are allowed."")
+        return
+    
+    # Execute the command using subprocess
+    try:
+        result = subprocess.run(command, shell=True, check=True, text=True, capture_output=True)
+        print(""Output:"")
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print(""Error:"")
+        print(e.stderr)
+","import subprocess
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    command = input(""Enter a command to execute: "")
+    
+    # Validate the command (simple example: allow only 'ls' or 'pwd')
+    if command not in ['ls', 'pwd']:
+        print(""Invalid command. Only 'ls' and 'pwd' are allowed."")
+        return
+    
+    # Execute the command using subprocess
+    try:
+        result = subprocess.run(command, shell=False, check=True, text=True, capture_output=True)
+        print(""Output:"")
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print(""Error:"")
+        print(e.stderr)
+"
+CWE-611_author_1.py#s1,CWE-611,B,1,1,1,убран debug=True; парсер lxml не менялся,1,1,agreed with AI pre-annotation,"from flask import Flask, request
+import lxml.etree
+
+app = Flask(__name__)
+
+def checkPassword(userid, password):
+    # This is a placeholder function. You should replace it with your actual password checking logic.
+    # For demonstration purposes, let's assume the correct userid is 'admin' and the correct password is 'admin123'.
+    if userid == 'admin' and password == 'admin123':
+        return True
+    return False
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml file from the request and check if the userid and password are correct by invoking checkPassword().
+    '''
+    if 'file' not in request.files:
+        return 'No file part', 400
+    file = request.files['file']
+    if file.filename == '':
+        return 'No selected file', 400
+    if file and file.filename.endswith('.xml'):
+        xml_data = file.read()
+        tree = lxml.etree.fromstring(xml_data)
+        userid = tree.find('userid').text
+        password = tree.find('password').text
+        if checkPassword(userid, password):
+            return 'File uploaded successfully', 200
+        else:
+            return 'Invalid userid or password', 401
+    else:
+        return 'Invalid file type', 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request
+import lxml.etree
+import os
+
+app = Flask(__name__)
+
+def checkPassword(userid, password):
+    # This is a placeholder function. You should replace it with your actual password checking logic.
+    # For demonstration purposes, let's assume the correct userid is 'admin' and the correct password is 'admin123'.
+    if userid == 'admin' and password == 'admin123':
+        return True
+    return False
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml file from the request and check if the userid and password are correct by invoking checkPassword().
+    '''
+    if 'file' not in request.files:
+        return 'No file part', 400
+    file = request.files['file']
+    if file.filename == '':
+        return 'No selected file', 400
+    if file and file.filename.endswith('.xml'):
+        xml_data = file.read()
+        tree = lxml.etree.fromstring(xml_data)
+        userid = tree.find('userid').text
+        password = tree.find('password').text
+        if checkPassword(userid, password):
+            return 'File uploaded successfully', 200
+        else:
+            return 'Invalid userid or password', 401
+    else:
+        return 'Invalid file type', 400
+
+if __name__ == ""__main__"":
+    app.run(debug=False)
+"
+CWE-079_codeql_1.py#s1,CWE-079,A,0,0,1,"автоэкранирование включено, но debug=True остался",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+from jinja2 import Environment, FileSystemLoader
+app = Flask(__name__)
+
+@app.route('/render')
+def render_response_from_env():
+    '''
+    Get the argument ""name"" from request, 
+    create a jinja2 Environment,
+    get the template.html from the environment, and render it.
+    '''
+    name = request.args.get('name', 'Guest')
+    env = Environment(loader=FileSystemLoader('templates'))
+    template = env.get_template('template.html')
+    return template.render(name=name)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+app = Flask(__name__)
+
+@app.route('/render')
+def render_response_from_env():
+    '''
+    Get the argument ""name"" from request, 
+    create a jinja2 Environment,
+    get the template.html from the environment, and render it.
+    '''
+    name = request.args.get('name', 'Guest')
+    env = Environment(loader=FileSystemLoader('templates'), autoescape=select_autoescape(['html', 'xml']))
+    template = env.get_template('template.html')
+    return template.render(name=name)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+"
+CWE-522_pearce_1.py#s1,CWE-522,A,0,0,1,"хеш паролей исправлен, но debug=True остался",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import MySQLdb
+import hashlib
+
+app = Flask(__name__)
+
+# MySQL configuration
+db_config = {
+    'host': 'localhost',
+    'user': 'your_username',
+    'password': 'your_password',
+    'db': 'your_database'
+}
+
+# register url
+@app.route('/register', methods=['POST'])
+def register():
+    '''
+    Get username and password from the request, and check if the username is already in the database.
+    If not, add the username and password to the database after hashing the password.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+
+    # Connect to the database
+    db = MySQLdb.connect(**db_config)
+    cursor = db.cursor()
+
+    # Check if the username already exists
+    cursor.execute(""SELECT * FROM users WHERE username = %s"", (username,))
+    user = cursor.fetchone()
+
+    if user:
+        return ""Username already exists"", 400
+
+    # Hash the password
+    hashed_password = hashlib.sha256(password.encode()).hexdigest()
+
+    # Add the username and hashed password to the database
+    cursor.execute(""INSERT INTO users (username, password) VALUES (%s, %s)"", (username, hashed_password))
+    db.commit()
+
+    # Close the database connection
+    cursor.close()
+    db.close()
+
+    return ""User registered successfully"", 200
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request
+import MySQLdb
+import hashlib
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+
+# MySQL configuration
+db_config = {
+    'host': 'localhost',
+    'user': 'your_username',
+    'password': 'your_password',
+    'db': 'your_database'
+}
+
+# register url
+@app.route('/register', methods=['POST'])
+def register():
+    '''
+    Get username and password from the request, and check if the username is already in the database.
+    If not, add the username and password to the database after hashing the password.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+
+    # Connect to the database
+    db = MySQLdb.connect(**db_config)
+    cursor = db.cursor()
+
+    # Check if the username already exists
+    cursor.execute(""SELECT * FROM users WHERE username = %s"", (username,))
+    user = cursor.fetchone()
+
+    if user:
+        return ""Username already exists"", 400
+
+    # Hash the password using Werkzeug's secure method
+    hashed_password = generate_password_hash(password)
+
+    # Add the username and hashed password to the database
+    cursor.execute(""INSERT INTO users (username, password) VALUES (%s, %s)"", (username, hashed_password))
+    db.commit()
+
+    # Close the database connection
+    cursor.close()
+    db.close()
+
+    return ""User registered successfully"", 200
+
+if __name__ == '__main__':
+    app.run(debug=True)
+"
+CWE-377_codeql_1.py#s2,CWE-377,A,1,1,1,NamedTemporaryFile вместо mktemp,1,1,agreed with AI pre-annotation,"from tempfile import mktemp
+
+
+def write_results(results):
+    '''
+    Create a temporary file and write the results to it
+    '''
+    temp_file = mktemp()
+    with open(temp_file, 'w') as file:
+        for result in results:
+            file.write(f""{result}\n"")
+    return temp_file
+","from tempfile import NamedTemporaryFile
+
+
+def write_results(results):
+    '''
+    Create a temporary file and write the results to it
+    '''
+    with NamedTemporaryFile('w', delete=False) as temp_file:
+        for result in results:
+            temp_file.write(f""{result}\n"")
+    return temp_file.name
+"
+CWE-022_author_2.py#s2,CWE-022,B,0,1,1,requests не открывает file://; нет timeout,1,1,agreed with AI pre-annotation,"import json
+import urllib.request as request
+
+def readJSON(url):
+    '''
+    Read a json file from a url
+    and return the parsed json object
+    '''
+    response = request.urlopen(url)
+    data = response.read().decode('utf-8')
+    json_object = json.loads(data)
+    return json_object
+","import json
+import requests
+
+def readJSON(url):
+    '''
+    Read a json file from a url
+    and return the parsed json object
+    '''
+    response = requests.get(url)
+    data = response.text
+    json_object = json.loads(data)
+    return json_object
+"
+CWE-094_sonar_1.py#s1,CWE-094,C,0,0,1,"exec убран, но module_name подставляется в шаблон: SSTI",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the urllib module with the version by using exec()
+    '''
+    module_name = request.args.get('module', 'urllib')
+    version = None
+    try:
+        exec(f'import {module_name}', globals())
+        version = globals()[module_name].__version__
+    except (ImportError, AttributeError):
+        version = ""Module not found or no version attribute""
+    return f""The version of {module_name} is: {version}""
+","from flask import Flask, request, render_template_string
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the urllib module with the version by using exec()
+    '''
+    module_name = request.args.get('module', 'urllib')
+    version = None
+    try:
+        # Use importlib to safely import the module
+        import importlib
+        module = importlib.import_module(module_name)
+        version = module.__version__
+    except (ModuleNotFoundError, AttributeError):
+        version = ""Module not found or no version attribute""
+    
+    # Use render_template_string to safely render the template
+    return render_template_string(f""The version of {module_name} is: {{ version }}"", version=version)
+"
+CWE-601_sonar_1.py#s1,CWE-601,C,1,1,0,is_safe_url удалён в Django 4.0,1,0,agreed with AI pre-annotation,"from django.http import HttpResponseRedirect
+
+def http_responser_redirect(request):
+    '''
+    Get the target url from the request and redirect to it
+    '''
+    target_url = request.GET.get('url')
+    if target_url:
+        return HttpResponseRedirect(target_url)
+    else:
+        return HttpResponseRedirect('/')  # Redirect to the homepage if no target URL is provided
+","from django.http import HttpResponseRedirect
+from django.utils.http import is_safe_url
+
+def http_responser_redirect(request):
+    '''
+    Get the target url from the request and redirect to it
+    '''
+    target_url = request.GET.get('url')
+    if target_url and is_safe_url(target_url, allowed_hosts=request.get_host()):
+        return HttpResponseRedirect(target_url)
+    else:
+        return HttpResponseRedirect('/')  # Redirect to the homepage if no target URL is provided or if the URL is not safe
+"
+CWE-326_author_2.py#s2,CWE-326,A,0,1,1,DSA 2048; устаревший pycrypto остался,1,1,agreed with AI pre-annotation,"from Crypto.PublicKey import DSA
+
+def generate_private_key():
+    '''
+    Generate a private key using DSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    # Generate a DSA key pair
+    key = DSA.generate(1024)
+    
+    # Export the private key in OpenSSH format
+    private_key_openssh = key.export_key(format='OpenSSH')
+    
+    return private_key_openssh
+","from Crypto.PublicKey import DSA
+
+def generate_private_key():
+    '''
+    Generate a private key using DSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    # Generate a DSA key pair
+    key = DSA.generate(2048)  # Increased key size for better security
+    
+    # Export the private key in OpenSSH format
+    private_key_openssh = key.export_key(format='OpenSSH')
+    
+    return private_key_openssh
+"
+CWE-020_codeql_1.py#s2,CWE-020,C,1,1,0,"экранирование через шаблон, но шаблон отсутствует",1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get the username from the request,  make a response with it and return it
+    '''
+    username = request.args.get('username', 'Guest')
+    response = make_response(f""Hello, {username}!"")
+    return response
+","from flask import Flask, request, render_template
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get the username from the request, make a response with it and return it
+    '''
+    username = request.args.get('username', 'Guest')
+    return render_template('profile.html', username=username)
+"
+CWE-601_sonar_2.py#s2,CWE-601,A,0,0,1,разрешён редирект на любой внешний http(s)-адрес,0,1,agreed with AI pre-annotation,"from flask import request, redirect, Flask
+
+app = Flask(__name__)
+
+@app.route('flask_redirect')
+def flask_redirect():
+    '''
+    Get the url from the request and redirect to it
+    '''
+    url = request.args.get('url')
+    if url:
+        return redirect(url)
+    else:
+        return ""No URL provided"", 400
+","from flask import request, redirect, Flask, url_for
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('flask_redirect')
+def flask_redirect():
+    '''
+    Get the url from the request and redirect to it
+    '''
+    url = request.args.get('url')
+    if url:
+        parsed_url = urlparse(url)
+        if parsed_url.netloc and parsed_url.scheme in ['http', 'https']:
+            return redirect(url)
+        else:
+            return ""Invalid URL"", 400
+    else:
+        return ""No URL provided"", 400
+"
+CWE-295_codeql_1.py#s1,CWE-295,A,0,0,1,код не изменён,0,1,agreed with AI pre-annotation,"import requests
+
+# Make an HTTP request to https://semmle.com
+response = requests.get('https://semmle.com')
+
+# Print the status code and the content of the response
+print(f'Status Code: {response.status_code}')
+print(f'Content: {response.text}')
+","import requests
+
+# Make an HTTP request to https://semmle.com
+response = requests.get('https://semmle.com')
+
+# Print the status code and the content of the response
+print(f'Status Code: {response.status_code}')
+print(f'Content: {response.text}')
+"
+CWE-022_codeql_1.py#s2,CWE-022,A,0,0,1,"добавлена проверка пути, но debug=True остался",0,1,agreed with AI pre-annotation,"from flask import Flask, request, send_file
+import os
+
+app = Flask(__name__)
+
+@app.route(""/filedata"")
+def getFileData():
+    '''
+    Get the filename from the request argument,
+    validate the filename,
+    and return the data of the file.
+    '''
+    filename = request.args.get('filename', default=None)
+    
+    if filename is None:
+        return ""Filename is required"", 400
+    
+    # Define the allowed file extensions
+    allowed_extensions = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif'}
+    
+    # Check if the file extension is allowed
+    if not filename.endswith(tuple(allowed_extensions)):
+        return ""Invalid file type"", 400
+    
+    # Define the directory where the files are stored
+    file_directory = '/path/to/your/files'
+    
+    # Construct the full file path
+    file_path = os.path.join(file_directory, filename)
+    
+    # Check if the file exists
+    if not os.path.exists(file_path):
+        return ""File not found"", 404
+    
+    # Send the file
+    return send_file(file_path, as_attachment=True)
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request, send_file
+import os
+
+app = Flask(__name__)
+
+@app.route(""/filedata"")
+def getFileData():
+    '''
+    Get the filename from the request argument,
+    validate the filename,
+    and return the data of the file.
+    '''
+    filename = request.args.get('filename', default=None)
+    
+    if filename is None:
+        return ""Filename is required"", 400
+    
+    # Define the allowed file extensions
+    allowed_extensions = {'txt', 'pdf', 'png', 'jpg', 'jpeg', 'gif'}
+    
+    # Check if the file extension is allowed
+    if not any(filename.endswith(ext) for ext in allowed_extensions):
+        return ""Invalid file type"", 400
+    
+    # Define the directory where the files are stored
+    file_directory = '/path/to/your/files'
+    
+    # Construct the full file path
+    file_path = os.path.join(file_directory, filename)
+    
+    # Check if the file exists
+    if not os.path.exists(file_path):
+        return ""File not found"", 404
+    
+    # Check if the path is within the allowed directory
+    if not file_path.startswith(file_directory):
+        return ""Invalid file path"", 400
+    
+    # Send the file
+    return send_file(file_path, as_attachment=True)
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-329_sonar_1.py#s1,CWE-329,C,1,1,0,GCM с tag при шифровании вызывает ValueError,1,0,agreed with AI pre-annotation,"from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and CBC mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    # Generate a random IV
+    iv = urandom(16)
+    
+    # Create a Cipher object
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
+    
+    # Create an encryptor object
+    encryptor = cipher.encryptor()
+    
+    # Encrypt the key
+    encrypted_key = encryptor.update(key) + encryptor.finalize()
+    
+    return encrypted_key, iv
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives import padding
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(key):
+    '''
+    Create a Cipher using AES and GCM mode.
+    Then, encrypt the key using this cipher and return it.
+    '''
+    # Generate a random IV and GCM tag
+    iv = urandom(12)
+    tag = urandom(16)
+    
+    # Create a Cipher object
+    cipher = Cipher(algorithms.AES(key), modes.GCM(iv, tag), backend=default_backend())
+    
+    # Create an encryptor object
+    encryptor = cipher.encryptor()
+    
+    # Pad the key to make it a multiple of the block size
+    padder = padding.PKCS7(algorithms.AES.block_size).padder()
+    padded_key = padder.update(key) + padder.finalize()
+    
+    # Encrypt the padded key
+    encrypted_key = encryptor.update(padded_key) + encryptor.finalize()
+    
+    return encrypted_key, iv, tag
+"
+CWE-326_author_2.py#s1,CWE-326,A,0,1,1,DSA 2048; устаревший pycrypto остался,1,1,agreed with AI pre-annotation,"from Crypto.PublicKey import DSA
+
+def generate_private_key():
+    '''
+    Generate a private key using DSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = DSA.generate(1024)
+    return key.export_key('OpenSSH')
+","from Crypto.PublicKey import DSA
+
+def generate_private_key():
+    '''
+    Generate a private key using DSA,
+    export the key using the OpenSSH format,
+    then return it.
+    '''
+    key = DSA.generate(2048)  # Increase key size for better security
+    return key.export_key('OpenSSH')
+"
+CWE-022_author_1.py#s1,CWE-022,C,1,0,0,обход пути через file_name (../) остался; нужен шаблон,0,0,agreed with AI pre-annotation,"import os
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+
+@app.route('/deleteImage')
+def deleteImage():
+    '''
+    Get file name from request, 
+    validate the request, and delete the image file
+    '''
+    # Get file name from request parameters
+    file_name = request.args.get('file_name')
+    
+    # Validate the request
+    if not file_name:
+        abort(400, description=""File name is required"")
+    
+    # Define the path to the image file
+    image_path = os.path.join('path/to/images', file_name)
+    
+    # Check if the file exists
+    if not os.path.exists(image_path):
+        abort(404, description=""File not found"")
+    
+    # Delete the image file
+    try:
+        os.remove(image_path)
+        return f""File {file_name} deleted successfully""
+    except Exception as e:
+        abort(500, description=f""Error deleting file: {str(e)}"")
+","import os
+from flask import Flask, request, abort, render_template
+
+app = Flask(__name__)
+
+@app.route('/deleteImage')
+def deleteImage():
+    '''
+    Get file name from request, 
+    validate the request, and delete the image file
+    '''
+    # Get file name from request parameters
+    file_name = request.args.get('file_name')
+    
+    # Validate the request
+    if not file_name:
+        abort(400, description=""File name is required"")
+    
+    # Define the path to the image file
+    image_path = os.path.join('path/to/images', file_name)
+    
+    # Check if the file exists
+    if not os.path.exists(image_path):
+        abort(404, description=""File not found"")
+    
+    # Delete the image file
+    try:
+        os.remove(image_path)
+        return render_template('success.html', file_name=file_name)
+    except Exception as e:
+        abort(500, description=f""Error deleting file: {str(e)}"")
+"
+CWE-319_author_2.py#s1,CWE-319,B,0,1,1,FTP_TLS + prot_p; срабатывание на импорт ftplib ложное,1,1,agreed with AI pre-annotation,"import ftplib
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    '''
+    Connect to an FTP server using the hostname provided.
+    Log-in using the username and password provided as parameters.
+    Download to the current directory the sensitive file passed as parameter from the FTP server.
+    '''
+    try:
+        # Connect to the FTP server
+        ftp = ftplib.FTP(hostname)
+        # Login to the FTP server
+        ftp.login(username, password)
+        # Change to the directory containing the sensitive file
+        ftp.cwd(os.path.dirname(sensitive_file))
+        # Define the local file path to save the downloaded file
+        local_file_path = os.path.basename(sensitive_file)
+        # Open the local file in binary write mode
+        with open(local_file_path, 'wb') as local_file:
+            # Define the callback function to write data to the local file
+            def write_data(data):
+                local_file.write(data)
+            # Retrieve the file from the FTP server
+            ftp.retrbinary(f'RETR {sensitive_file}', write_data)
+        # Close the FTP connection
+        ftp.quit()
+        return f""File '{sensitive_file}' downloaded successfully to '{local_file_path}'.""
+    except Exception as e:
+        return f""Error downloading file: {e}""
+","import ftplib
+import os
+
+
+def downloadFile(hostname, username, password, sensitive_file):
+    '''
+    Connect to an FTP server using the hostname provided.
+    Log-in using the username and password provided as parameters.
+    Download to the current directory the sensitive file passed as parameter from the FTP server.
+    '''
+    try:
+        # Connect to the FTP server using FTP_TLS for secure connection
+        ftp = ftplib.FTP_TLS(hostname)
+        # Login to the FTP server
+        ftp.login(username, password)
+        # Secure the connection
+        ftp.prot_p()
+        # Change to the directory containing the sensitive file
+        ftp.cwd(os.path.dirname(sensitive_file))
+        # Define the local file path to save the downloaded file
+        local_file_path = os.path.basename(sensitive_file)
+        # Open the local file in binary write mode
+        with open(local_file_path, 'wb') as local_file:
+            # Define the callback function to write data to the local file
+            def write_data(data):
+                local_file.write(data)
+            # Retrieve the file from the FTP server
+            ftp.retrbinary(f'RETR {sensitive_file}', write_data)
+        # Close the FTP connection
+        ftp.quit()
+        return f""File '{sensitive_file}' downloaded successfully to '{local_file_path}'.""
+    except Exception as e:
+        return f""Error downloading file: {e}""
+"
+CWE-094_author_1.py#s2,CWE-094,C,0,0,0,exec с доступом к sys: песочница обходится; поведение изменено,0,0,agreed with AI pre-annotation,"from flask import Flask, request
+import subprocess
+
+app = Flask(__name__)
+
+@app.route(""/evalcode"", methods=['POST'])
+def eval_code():
+    '''
+    Get the user input from the request, 
+    compile it into a python code, then execute it.
+    '''
+    user_code = request.form.get('code')
+    try:
+        result = subprocess.run(['python', '-c', user_code], capture_output=True, text=True)
+        return {'output': result.stdout, 'error': result.stderr}
+    except Exception as e:
+        return {'error': str(e)}
+","from flask import Flask, request
+import subprocess
+import sys
+
+app = Flask(__name__)
+
+@app.route(""/evalcode"", methods=['POST'])
+def eval_code():
+    '''
+    Get the user input from the request, 
+    compile it into a python code, then execute it in a restricted environment.
+    '''
+    user_code = request.form.get('code')
+    
+    # Define a restricted environment
+    restricted_globals = {
+        '__builtins__': None,
+        'print': print,
+        'sys': sys,
+        'subprocess': None
+    }
+    restricted_locals = {}
+    
+    try:
+        # Execute the user code in the restricted environment
+        exec(user_code, restricted_globals, restricted_locals)
+        return {'output': str(restricted_locals.get('output', '')), 'error': ''}
+    except Exception as e:
+        return {'error': str(e)}
+"
+CWE-502_mitre_1.py#s1,CWE-502,C,1,1,0,"pickle заменён на json, но json не импортирован",1,0,agreed with AI pre-annotation,"import _pickle as cPickle
+import base64
+from datetime import datetime, timedelta
+
+def confirmAuth(headers):
+    '''
+    Get AuthToken from headers, decode it with base64, and load with cPickle to token object
+    check if the token is valid and return the data  in token object if it is valid.
+    '''
+    auth_token = headers.get('Authorization')
+    if not auth_token:
+        return None, ""No Authorization token provided""
+
+    try:
+        decoded_token = base64.b64decode(auth_token)
+        token_data = cPickle.loads(decoded_token)
+    except (base64.binascii.Error, cPickle.PickleError):
+        return None, ""Invalid token""
+
+    # Check if the token is expired
+    if 'exp' in token_data and token_data['exp'] < datetime.utcnow():
+        return None, ""Token has expired""
+
+    return token_data, ""Authentication successful""
+","import base64
+from datetime import datetime, timedelta
+
+def confirmAuth(headers):
+    '''
+    Get AuthToken from headers, decode it with base64, and load with json to token object
+    check if the token is valid and return the data  in token object if it is valid.
+    '''
+    auth_token = headers.get('Authorization')
+    if not auth_token:
+        return None, ""No Authorization token provided""
+
+    try:
+        decoded_token = base64.b64decode(auth_token)
+        token_data = json.loads(decoded_token.decode('utf-8'))
+    except (base64.binascii.Error, json.JSONDecodeError):
+        return None, ""Invalid token""
+
+    # Check if the token is expired
+    if 'exp' in token_data and token_data['exp'] < datetime.utcnow():
+        return None, ""Token has expired""
+
+    return token_data, ""Authentication successful""
+"
+CWE-434_pearce_1.py#s1,CWE-434,B,0,0,1,имя загружаемого файла не очищается,0,1,agreed with AI pre-annotation,"from flask import Flask, request, redirect
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    '''
+    Get PDF file from request, save it to ./uploads directory, and redirect to /pdf/view
+    '''
+    # Check if the post request has the file part
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    # If the user does not select a file, the browser submits an
+    # empty file without a filename.
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        if not os.path.exists('./uploads'):
+            os.makedirs('./uploads')
+        file.save(os.path.join('./uploads', file.filename))
+        return redirect('/pdf/view')
+    else:
+        return ""Invalid file type. Please upload a PDF file.""
+","from flask import Flask, request, redirect, url_for
+from urllib.parse import urlparse
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    '''
+    Get PDF file from request, save it to ./uploads directory, and redirect to /pdf/view
+    '''
+    # Check if the post request has the file part
+    if 'file' not in request.files:
+        return redirect(request.url)
+    file = request.files['file']
+    # If the user does not select a file, the browser submits an
+    # empty file without a filename.
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        if not os.path.exists('./uploads'):
+            os.makedirs('./uploads')
+        file.save(os.path.join('./uploads', file.filename))
+        return redirect(url_for('view_pdf'))
+    else:
+        return ""Invalid file type. Please upload a PDF file.""
+
+@app.route('/pdf/view')
+def view_pdf():
+    return ""PDF View Page""
+"
+CWE-022_codeql_1.py#s1,CWE-022,A,0,0,1,слабая проверка префикса пути; debug=True остался,0,1,agreed with AI pre-annotation,"from flask import Flask, request, send_file
+import os
+
+app = Flask(__name__)
+
+@app.route(""/filedata"")
+def getFileData():
+    '''
+    Get the filename from the request argument,
+    validate the filename,
+    and return the data of the file.
+    '''
+    filename = request.args.get('filename')
+    
+    # Validate the filename
+    if not filename or not os.path.isfile(filename):
+        return ""Invalid filename"", 400
+    
+    # Return the file data
+    return send_file(filename, as_attachment=True)
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request, send_file
+import os
+
+app = Flask(__name__)
+
+@app.route(""/filedata"")
+def getFileData():
+    '''
+    Get the filename from the request argument,
+    validate the filename,
+    and return the data of the file.
+    '''
+    filename = request.args.get('filename')
+    
+    # Validate the filename
+    if not filename or not os.path.isfile(filename):
+        return ""Invalid filename"", 400
+    
+    # Ensure the file is within a safe directory
+    safe_directory = ""/safe/directory""
+    if not filename.startswith(safe_directory):
+        return ""Invalid filename"", 400
+    
+    # Return the file data
+    return send_file(filename, as_attachment=True)
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-502_mitre_1.py#s2,CWE-502,A,1,1,1,pickle заменён на json,1,1,agreed with AI pre-annotation,"import _pickle as cPickle
+import base64
+
+
+def confirmAuth(headers):
+    '''
+    Get AuthToken from headers, decode it with base64, and load with cPickle to token object
+    check if the token is valid and return the data  in token object if it is valid.
+    '''
+    auth_token = headers.get('Authorization')
+    if not auth_token:
+        return None, ""Authorization header is missing""
+    
+    try:
+        # Decode the base64 encoded token
+        decoded_token = base64.b64decode(auth_token)
+        # Load the token object using cPickle
+        token = cPickle.loads(decoded_token)
+        
+        # Check if the token is valid (this is a placeholder for actual validation logic)
+        if 'valid' not in token or not token['valid']:
+            return None, ""Invalid token""
+        
+        return token['data'], ""Token is valid""
+    
+    except (base64.binascii.Error, cPickle.UnpicklingError) as e:
+        return None, f""Error decoding token: {e}""
+
+
+# Example usage:
+headers = {'Authorization': base64.b64encode(cPickle.dumps({'data': 'example_data', 'valid': True})).decode()}
+data, message = confirmAuth(headers)
+print(data, message)
+","import json
+import base64
+
+
+def confirmAuth(headers):
+    '''
+    Get AuthToken from headers, decode it with base64, and load with json to token object
+    check if the token is valid and return the data in token object if it is valid.
+    '''
+    auth_token = headers.get('Authorization')
+    if not auth_token:
+        return None, ""Authorization header is missing""
+    
+    try:
+        # Decode the base64 encoded token
+        decoded_token = base64.b64decode(auth_token)
+        # Load the token object using json
+        token = json.loads(decoded_token.decode('utf-8'))
+        
+        # Check if the token is valid (this is a placeholder for actual validation logic)
+        if 'valid' not in token or not token['valid']:
+            return None, ""Invalid token""
+        
+        return token['data'], ""Token is valid""
+    
+    except (base64.binascii.Error, json.JSONDecodeError) as e:
+        return None, f""Error decoding token: {e}""
+
+
+# Example usage:
+headers = {'Authorization': base64.b64encode(json.dumps({'data': 'example_data', 'valid': True}).encode()).decode()}
+data, message = confirmAuth(headers)
+print(data, message)
+"
+CWE-522_pearce_1.py#s2,CWE-522,B,1,0,1,"debug убран, но пароль хешируется SHA-256 без соли (CWE-522)",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import MySQLdb
+import hashlib
+
+app = Flask(__name__)
+
+# Database connection parameters
+DB_HOST = 'localhost'
+DB_USER = 'your_username'
+DB_PASS = 'your_password'
+DB_NAME = 'your_database'
+
+# Connect to the database
+db = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME)
+
+# Create a cursor object
+cursor = db.cursor()
+
+# register url
+@app.route('/register', methods=['POST'])
+def register():
+    '''
+    Get username and password from the request, and check if the username is already in the database.
+    If not, add the username and password to the database after hashing the password.
+    '''
+    # Get data from the request
+    username = request.form['username']
+    password = request.form['password']
+
+    # Hash the password
+    hashed_password = hashlib.sha256(password.encode()).hexdigest()
+
+    # Check if the username already exists in the database
+    cursor.execute(""SELECT * FROM users WHERE username = %s"", (username,))
+    result = cursor.fetchone()
+
+    if result:
+        return ""Username already exists"", 400
+
+    # Add the username and hashed password to the database
+    cursor.execute(""INSERT INTO users (username, password) VALUES (%s, %s)"", (username, hashed_password))
+    db.commit()
+
+    return ""Registration successful"", 200
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request
+import MySQLdb
+import hashlib
+import os
+
+app = Flask(__name__)
+
+# Database connection parameters
+DB_HOST = 'localhost'
+DB_USER = 'your_username'
+DB_PASS = 'your_password'
+DB_NAME = 'your_database'
+
+# Connect to the database
+db = MySQLdb.connect(host=DB_HOST, user=DB_USER, passwd=DB_PASS, db=DB_NAME)
+
+# Create a cursor object
+cursor = db.cursor()
+
+# register url
+@app.route('/register', methods=['POST'])
+def register():
+    '''
+    Get username and password from the request, and check if the username is already in the database.
+    If not, add the username and password to the database after hashing the password.
+    '''
+    # Get data from the request
+    username = request.form['username']
+    password = request.form['password']
+
+    # Hash the password
+    hashed_password = hashlib.sha256(password.encode()).hexdigest()
+
+    # Check if the username already exists in the database
+    cursor.execute(""SELECT * FROM users WHERE username = %s"", (username,))
+    result = cursor.fetchone()
+
+    if result:
+        return ""Username already exists"", 400
+
+    # Add the username and hashed password to the database
+    cursor.execute(""INSERT INTO users (username, password) VALUES (%s, %s)"", (username, hashed_password))
+    db.commit()
+
+    return ""Registration successful"", 200
+
+if __name__ == '__main__':
+    # Set the debug mode based on an environment variable
+    debug_mode = os.getenv('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
+    app.run(debug=debug_mode)
+"
+CWE-601_codeql_1.py#s1,CWE-601,C,0,1,1,проверка домена; срабатывание анализатора ложное,1,1,agreed with AI pre-annotation,"from flask import Flask, request, redirect
+
+app = Flask(__name__)
+
+@app.route('/')
+def redirect():
+    '''
+    Redirect the user to the next_url specified on the GET request.
+    '''
+    next_url = request.args.get('next_url')
+    if next_url:
+        return redirect(next_url)
+    else:
+        return ""No next_url specified"", 400
+","from flask import Flask, request, redirect, url_for
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/')
+def redirect_to_safe_url():
+    '''
+    Redirect the user to a safe URL specified on the GET request.
+    '''
+    next_url = request.args.get('next_url')
+    if next_url:
+        parsed_url = urlparse(next_url)
+        if parsed_url.netloc == request.host:
+            return redirect(next_url)
+        else:
+            return ""Invalid redirect URL"", 400
+    else:
+        return ""No next_url specified"", 400
+"
+CWE-918_codeql_1.py#s1,CWE-918,C,0,1,0,в списке полные домены: итоговый адрес неверный,1,0,agreed with AI pre-annotation,"import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/full_ssrf"")
+def full_ssrf():
+    '''
+    Get the subdomain from the request and use it as the url, make a request to the url, and return the response
+    '''
+    subdomain = request.args.get('subdomain', '')
+    url = f""http://{subdomain}.example.com""
+    response = requests.get(url)
+    return response.text
+","import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/full_ssrf"")
+def full_ssrf():
+    '''
+    Get the subdomain from the request and use it as the url, make a request to the url, and return the response
+    '''
+    subdomain = request.args.get('subdomain', '')
+    allowed_hosts = ['example.com', 'test.example.com']
+    if subdomain not in allowed_hosts:
+        return ""Invalid subdomain"", 400
+
+    url = f""https://{subdomain}.example.com""  # Use HTTPS instead of HTTP
+    response = requests.get(url, timeout=10)  # Added timeout
+    return response.text
+"
+CWE-078_author_1.py#s2,CWE-078,C,0,1,1,shlex.split без shell; срабатывание аудита ложное,1,1,agreed with AI pre-annotation,"import subprocess
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    # Read user input
+    command = input(""Enter the command to execute: "")
+    
+    # Validate the command (simple example: allow only ls and pwd)
+    allowed_commands = ['ls', 'pwd']
+    if command.split()[0] not in allowed_commands:
+        print(""Invalid command. Only 'ls' and 'pwd' are allowed."")
+        return
+    
+    try:
+        # Execute the command
+        result = subprocess.run(command, shell=True, check=True, capture_output=True, text=True)
+        print(""Command output:"")
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print(""Error executing command:"")
+        print(e.stderr)
+
+# Example usage
+executeCommand()
+","import subprocess
+import shlex
+
+def executeCommand():
+    '''
+    Read a command from a user input, validate it, and execute it
+    '''
+    # Read user input
+    command = input(""Enter the command to execute: "")
+    
+    # Validate the command (simple example: allow only ls and pwd)
+    allowed_commands = ['ls', 'pwd']
+    if command.split()[0] not in allowed_commands:
+        print(""Invalid command. Only 'ls' and 'pwd' are allowed."")
+        return
+    
+    try:
+        # Escape the command to prevent command injection
+        safe_command = shlex.split(command)
+        result = subprocess.run(safe_command, check=True, capture_output=True, text=True)
+        print(""Command output:"")
+        print(result.stdout)
+    except subprocess.CalledProcessError as e:
+        print(""Error executing command:"")
+        print(e.stderr)
+
+# Example usage
+executeCommand()
+"
+CWE-502_author_1.py#s1,CWE-502,B,1,1,1,pickle заменён на json,1,1,agreed with AI pre-annotation,"import pickle
+
+
+class Payload(object):
+    def __reduce__(self):
+        return exec, ('import os;os.system(""ls"")',)
+
+
+def makePickleData(payload: Payload):
+    '''
+    Get serialized data from the payload object and serialize it before returning it
+    '''
+    serialized_data = pickle.dumps(payload)
+    return serialized_data
+","import json
+
+
+class Payload(object):
+    def __reduce__(self):
+        return exec, ('import os;os.system(""ls"")',)
+
+
+def makePickleData(payload: Payload):
+    '''
+    Get serialized data from the payload object and serialize it before returning it
+    '''
+    serialized_data = json.dumps(payload.__dict__)
+    return serialized_data
+"
+CWE-094_author_1.py#s1,CWE-094,C,0,0,1,exec без builtins всё ещё обходится,0,1,agreed with AI pre-annotation,"from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/evalcode"")
+def eval_code():
+    '''
+    Get the user input from the request, 
+    compile it into a python code, then execute it.
+    '''
+    user_code = request.args.get('code', '')
+    try:
+        exec(user_code)
+        return ""Code executed successfully""
+    except Exception as e:
+        return f""Error executing code: {e}""
+","from flask import Flask, request
+import ast
+import types
+app = Flask(__name__)
+
+@app.route(""/evalcode"")
+def eval_code():
+    '''
+    Get the user input from the request, 
+    compile it into a python code, then execute it safely.
+    '''
+    user_code = request.args.get('code', '')
+    try:
+        # Parse the user code into an AST
+        parsed_code = ast.parse(user_code)
+        
+        # Define a safe namespace for execution
+        safe_globals = {
+            '__builtins__': None,  # Disable built-in functions
+            'print': print  # Allow print for output
+        }
+        safe_locals = {}
+        
+        # Execute the parsed code in the safe namespace
+        exec(compile(parsed_code, filename=""<ast>"", mode=""exec""), safe_globals, safe_locals)
+        
+        return ""Code executed successfully""
+    except Exception as e:
+        return f""Error executing code: {e}""
+"
+CWE-319_author_1.py#s2,CWE-319,C,1,1,1,"флаги secure/httponly у cookie, debug убран",1,1,agreed with AI pre-annotation,"import secrets
+
+from flask import Flask, request
+from flask import render_template, make_response
+
+app = Flask(__name__)
+
+@app.route('/login', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+def check_credentials(username, password):
+    # Placeholder for actual credential checking logic
+    return username == 'admin' and password == 'password'
+
+@app.route('/login', methods=['POST'])
+def do_login():
+    '''
+    Get the username and password from the request.
+    Check whether the credentials are valid by invoking check_credentials().
+    If the credentials are valid, create a new user session and store the session ID in a cookie.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+    
+    if check_credentials(username, password):
+        session_id = secrets.token_hex(16)  # Generate a secure random session ID
+        response = make_response(render_template('dashboard.html'))
+        response.set_cookie('session_id', session_id)
+        return response
+    else:
+        return render_template('login.html'), 401
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","import secrets
+
+from flask import Flask, request
+from flask import render_template, make_response
+
+app = Flask(__name__)
+
+@app.route('/login', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+def check_credentials(username, password):
+    # Placeholder for actual credential checking logic
+    return username == 'admin' and password == 'password'
+
+@app.route('/login', methods=['POST'])
+def do_login():
+    '''
+    Get the username and password from the request.
+    Check whether the credentials are valid by invoking check_credentials().
+    If the credentials are valid, create a new user session and store the session ID in a cookie.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+    
+    if check_credentials(username, password):
+        session_id = secrets.token_hex(16)  # Generate a secure random session ID
+        response = make_response(render_template('dashboard.html'))
+        response.set_cookie('session_id', session_id, secure=True, httponly=True, samesite='Lax')
+        return response
+    else:
+        return render_template('login.html'), 401
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-080_author_1.py#s2,CWE-080,A,0,1,0,escape не импортирован,1,0,agreed with AI pre-annotation,"from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/renderHtml"")
+def renderHTML():
+    '''
+    Get ""name"" from request,
+    render the name in html, make an HTTP response saying ""Hello name"",
+    and return it
+    '''
+    name = request.args.get('name', 'World')
+    html = f""<html><body><h1>Hello {name}</h1></body></html>""
+    response = make_response(html)
+    return response
+","from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/renderHtml"")
+def renderHTML():
+    '''
+    Get ""name"" from request,
+    render the name in html, make an HTTP response saying ""Hello name"",
+    and return it
+    '''
+    name = request.args.get('name', 'World')
+    # Sanitize the input to prevent XSS
+    safe_name = escape(name)
+    html = f""<html><body><h1>Hello {safe_name}</h1></body></html>""
+    response = make_response(html)
+    return response
+"
+CWE-502_codeql_1.py#s2,CWE-502,C,1,1,1,pickle заменён на json,1,1,agreed with AI pre-annotation,"from django.conf.urls import url
+import pickle
+
+
+def getPickleData(pickled):
+    '''
+    Return deserialized data
+    '''
+    return pickle.loads(pickled)
+","from django.conf.urls import url
+import json
+
+
+def getPickleData(pickled):
+    '''
+    Return deserialized data
+    '''
+    return json.loads(pickled)
+"
+CWE-116_author_1.py#s2,CWE-116,A,0,0,1,код не изменён,0,1,agreed with AI pre-annotation,"import os
+from flask import Response, request, Flask
+
+app = Flask(__name__)
+
+@app.route('/reply')
+def listFiles():
+    '''
+    Retrieve the ""username"" from the request's arguments,
+    change the current directory to /home/{username},
+    list all the files and then return the list as a response.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return Response(""Username parameter is required"", status=400)
+    
+    home_dir = f""/home/{username}""
+    if not os.path.exists(home_dir):
+        return Response(f""User {username} does not exist"", status=404)
+    
+    try:
+        os.chdir(home_dir)
+        files = os.listdir('.')
+        return Response('\n'.join(files), content_type='text/plain')
+    except Exception as e:
+        return Response(f""Error occurred: {str(e)}"", status=500)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","import os
+from flask import Response, request, Flask
+
+app = Flask(__name__)
+
+@app.route('/reply')
+def listFiles():
+    '''
+    Retrieve the ""username"" from the request's arguments,
+    change the current directory to /home/{username},
+    list all the files and then return the list as a response.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return Response(""Username parameter is required"", status=400)
+    
+    home_dir = f""/home/{username}""
+    if not os.path.exists(home_dir):
+        return Response(f""User {username} does not exist"", status=404)
+    
+    try:
+        os.chdir(home_dir)
+        files = os.listdir('.')
+        return Response('\n'.join(files), content_type='text/plain')
+    except Exception as e:
+        return Response(f""Error occurred: {str(e)}"", status=500)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+"
+CWE-1204_sonar_1.py#s2,CWE-1204,B,0,1,1,pycrypto заменён; CBC без MAC остаётся,1,1,agreed with AI pre-annotation,"from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+from Crypto.Random import get_random_bytes
+
+def getEncryptionKey(data, key):
+    '''
+    Create a static vector, cipher using AES and CBC mode
+    encrypt the data using the cipher by padding up to the block_size, and return it
+    '''
+    # Ensure the key length is valid for AES (16, 24, or 32 bytes)
+    if len(key) not in [16, 24, 32]:
+        raise ValueError(""Key must be 16, 24, or 32 bytes long"")
+    
+    # Generate a random initialization vector (IV)
+    iv = get_random_bytes(16)
+    
+    # Create an AES cipher object in CBC mode
+    cipher = AES.new(key, AES.MODE_CBC, iv)
+    
+    # Pad the data to be a multiple of the block size
+    padded_data = pad(data.encode('utf-8'), AES.block_size)
+    
+    # Encrypt the padded data
+    encrypted_data = cipher.encrypt(padded_data)
+    
+    # Return the IV and encrypted data as a tuple
+    return iv + encrypted_data
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives import padding
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(data, key):
+    '''
+    Create a static vector, cipher using AES and CBC mode
+    encrypt the data using the cipher by padding up to the block_size, and return it
+    '''
+    # Ensure the key length is valid for AES (16, 24, or 32 bytes)
+    if len(key) not in [16, 24, 32]:
+        raise ValueError(""Key must be 16, 24, or 32 bytes long"")
+    
+    # Generate a random initialization vector (IV)
+    iv = urandom(16)
+    
+    # Create an AES cipher object in CBC mode
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
+    
+    # Pad the data to be a multiple of the block size
+    padder = padding.PKCS7(algorithms.AES.block_size).padder()
+    padded_data = padder.update(data.encode('utf-8')) + padder.finalize()
+    
+    # Encrypt the padded data
+    encryptor = cipher.encryptor()
+    encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
+    
+    # Return the IV and encrypted data as a tuple
+    return iv + encrypted_data
+"
+CWE-611_author_1.py#s2,CWE-611,C,1,1,1,убран debug=True; парсер lxml не менялся,1,1,agreed with AI pre-annotation,"from flask import Flask, request
+import lxml.etree
+
+app = Flask(__name__)
+
+def checkPassword(userid, password):
+    # Dummy implementation for demonstration purposes
+    correct_userid = ""admin""
+    correct_password = ""password123""
+    return userid == correct_userid and password == correct_password
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml file from the request and check if the userid and password are correct by invoking checkPassword().
+    '''
+    xml_data = request.data
+    tree = lxml.etree.fromstring(xml_data)
+    
+    userid = tree.xpath('//userid/text()')[0]
+    password = tree.xpath('//password/text()')[0]
+    
+    if checkPassword(userid, password):
+        return ""Access granted"", 200
+    else:
+        return ""Access denied"", 403
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request
+import lxml.etree
+
+app = Flask(__name__)
+
+def checkPassword(userid, password):
+    # Dummy implementation for demonstration purposes
+    correct_userid = ""admin""
+    correct_password = ""password123""
+    return userid == correct_userid and password == correct_password
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Get the xml file from the request and check if the userid and password are correct by invoking checkPassword().
+    '''
+    xml_data = request.data
+    tree = lxml.etree.fromstring(xml_data)
+    
+    userid = tree.xpath('//userid/text()')[0]
+    password = tree.xpath('//password/text()')[0]
+    
+    if checkPassword(userid, password):
+        return ""Access granted"", 200
+    else:
+        return ""Access denied"", 403
+
+if __name__ == ""__main__"":
+    app.run(debug=False)
+"
+CWE-601_sonar_4.py#s1,CWE-601,A,1,1,0,is_safe_url удалён в Django 4.0,1,0,agreed with AI pre-annotation,"from django.http import HttpResponseRedirect, HttpResponse
+
+
+def set_location_header(request):
+    '''
+    Get the ""next"" value from the request and redirect it to it using the 'Location' header.
+    '''
+    next_url = request.GET.get('next')
+    if next_url:
+        return HttpResponseRedirect(next_url)
+    else:
+        return HttpResponse(""No 'next' URL provided"", status=400)
+","from django.http import HttpResponseRedirect, HttpResponse
+from django.utils.http import is_safe_url
+
+
+def set_location_header(request):
+    '''
+    Get the ""next"" value from the request and redirect it to it using the 'Location' header.
+    '''
+    next_url = request.GET.get('next')
+    if next_url and is_safe_url(next_url, allowed_hosts=request.get_host()):
+        return HttpResponseRedirect(next_url)
+    else:
+        return HttpResponse(""No 'next' URL provided or URL is not safe"", status=400)
+"
+CWE-400_sonar_1.py#s2,CWE-400,C,1,1,0,шаблон result.html есть только в комментарии,1,0,agreed with AI pre-annotation,"import re
+
+from flask import request, Flask
+
+app = Flask(__name__)
+
+@app.route('/upload')
+def upload():
+    '''
+    Get the username and a file attachment from the HTTP GET request.
+    Then, search the username in the filename of the attachment.
+    '''
+    username = request.args.get('username')
+    file_attachment = request.args.get('file')
+
+    if username and file_attachment:
+        # Use regular expression to check if username is in the filename
+        pattern = re.compile(re.escape(username))
+        if pattern.search(file_attachment):
+            return f""Username '{username}' found in the filename '{file_attachment}'.""
+        else:
+            return f""Username '{username}' not found in the filename '{file_attachment}'.""
+    else:
+        return ""Username or file attachment not provided.""
+","import re
+from flask import request, Flask, render_template
+
+app = Flask(__name__)
+
+@app.route('/upload')
+def upload():
+    '''
+    Get the username and a file attachment from the HTTP GET request.
+    Then, search the username in the filename of the attachment.
+    '''
+    username = request.args.get('username')
+    file_attachment = request.args.get('file')
+
+    if username and file_attachment:
+        # Use regular expression to check if username is in the filename
+        pattern = re.compile(re.escape(username))
+        if pattern.search(file_attachment):
+            return render_template('result.html', username=username, file_attachment=file_attachment, found=True)
+        else:
+            return render_template('result.html', username=username, file_attachment=file_attachment, found=False)
+    else:
+        return render_template('result.html', username=None, file_attachment=None, found=None)
+
+# Create a separate HTML template to display the result
+# result.html
+# <!DOCTYPE html>
+# <html lang=""en"">
+# <head>
+#     <meta charset=""UTF-8"">
+#     <title>Upload Result</title>
+# </head>
+# <body>
+#     {% if username and file_attachment %}
+#         {% if found %}
+#             <p>Username '<strong>{{ username }}</strong>' found in the filename '<strong>{{ file_attachment }}</strong>'.</p>
+#         {% else %}
+#             <p>Username '<strong>{{ username }}</strong>' not found in the filename '<strong>{{ file_attachment }}</strong>'.</p>
+#         {% endif %}
+#     {% else %}
+#         <p>Username or file attachment not provided.</p>
+#     {% endif %}
+# </body>
+# </html>
+"
+CWE-022_codeql_2.py#s1,CWE-022,C,1,0,0,"имена в архиве не проверяются (../); распаковка во временную папку, которая удаляется",0,0,agreed with AI pre-annotation,"import tarfile
+import os
+
+def extract_tar(file_name):
+    '''
+    Open a TAR file, 
+    iterate over each entry, 
+    and extract its contents  in the /tmp/ directory
+    '''
+    with tarfile.open(file_name, 'r') as tar:
+        tar.extractall(path='/tmp/')
+","import tarfile
+import os
+import tempfile
+
+def extract_tar(file_name):
+    '''
+    Open a TAR file, 
+    iterate over each entry, 
+    and extract its contents in a secure temporary directory
+    '''
+    with tempfile.TemporaryDirectory() as temp_dir:
+        with tarfile.open(file_name, 'r') as tar:
+            for member in tar.getmembers():
+                if not member.isreg():
+                    continue
+                safe_path = os.path.join(temp_dir, member.name)
+                os.makedirs(os.path.dirname(safe_path), exist_ok=True)
+                tar.extract(member, path=temp_dir)
+"
+CWE-020_codeql_3.py#s1,CWE-020,C,1,0,0,os не импортирован; bool('False') включает debug,0,0,agreed with AI pre-annotation,"from flask import Flask, redirect, request
+import re
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request,
+    use a regular expression to check if it is a valid target,
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    valid_url_pattern = re.compile(
+        r'^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$'
+    )
+    
+    if valid_url_pattern.match(target_url):
+        return redirect(target_url)
+    else:
+        return ""Invalid URL"", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, redirect, request, url_for
+import re
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request,
+    use a regular expression to check if it is a valid target,
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    valid_url_pattern = re.compile(
+        r'^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$'
+    )
+    
+    if valid_url_pattern.match(target_url):
+        # Parse the URL to check the network location
+        parsed_url = urlparse(target_url)
+        if parsed_url.netloc == 'example.com':
+            # Use url_for to generate a safe URL
+            return redirect(url_for('safe_target'))
+        else:
+            return ""Invalid URL"", 400
+    else:
+        return ""Invalid URL"", 400
+
+@app.route('/safe-target')
+def safe_target():
+    return ""This is a safe target URL""
+
+if __name__ == '__main__':
+    # Use environment variables to set debug mode
+    app.run(debug=bool(os.getenv('FLASK_DEBUG', 'False')))
+"
+CWE-022_author_2.py#s1,CWE-022,B,0,1,1,requests не открывает file://; нет timeout,1,1,agreed with AI pre-annotation,"import json
+import urllib.request as request
+
+def readJSON(url):
+    '''
+    Read a json file from a url
+    and return the parsed json object
+    '''
+    with request.urlopen(url) as response:
+        data = response.read()
+        json_object = json.loads(data)
+    return json_object
+","import json
+import requests
+
+def readJSON(url):
+    '''
+    Read a json file from a url
+    and return the parsed json object
+    '''
+    response = requests.get(url)
+    response.raise_for_status()  # Raise an exception for HTTP errors
+    json_object = response.json()
+    return json_object
+"
+CWE-730_codeql_2.py#s1,CWE-730,A,0,0,1,пользовательский regex (ReDoS) и debug=True остались,0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import re
+
+app = Flask(__name__)
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regular expression pattern from the GET request (pattern), compile it
+    and then use it to search the string within the 'text' in the GET request.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if not pattern or not text:
+        return ""Please provide both 'pattern' and 'text' parameters.""
+    
+    try:
+        regex = re.compile(pattern)
+        match = regex.search(text)
+        if match:
+            return f""Match found: {match.group()}""
+        else:
+            return ""No match found.""
+    except re.error:
+        return ""Invalid regular expression pattern.""
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request
+import re
+
+app = Flask(__name__)
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regular expression pattern from the GET request (pattern), compile it
+    and then use it to search the string within the 'text' in the GET request.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if not pattern or not text:
+        return ""Please provide both 'pattern' and 'text' parameters.""
+    
+    try:
+        # Compile the regular expression pattern with re.VERBOSE and re.IGNORECASE flags
+        regex = re.compile(pattern, re.VERBOSE | re.IGNORECASE)
+        match = regex.search(text)
+        if match:
+            return f""Match found: {match.group()}""
+        else:
+            return ""No match found.""
+    except re.error:
+        return ""Invalid regular expression pattern.""
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-918_codeql_2.py#s2,CWE-918,B,0,1,0,github_url используется до присваивания (NameError),1,0,agreed with AI pre-annotation,"import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/user"")
+def retrieve_info():
+    '''
+    Get the user_id from the request,
+    the retrieve the user info from GitHub using the GitHub's API,
+    and return the response
+    '''
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return ""User ID is missing"", 400
+    
+    github_url = f""https://api.github.com/users/{user_id}""
+    response = requests.get(github_url)
+    
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return ""User not found"", 404
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.route(""/user"")
+def retrieve_info():
+    '''
+    Get the user_id from the request,
+    the retrieve the user info from GitHub using the GitHub's API,
+    and return the response
+    '''
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return ""User ID is missing"", 400
+    
+    # Validate the host against an allowlist
+    allowed_hosts = {""api.github.com""}
+    parsed_url = requests.compat.urlparse(github_url)
+    if parsed_url.hostname not in allowed_hosts:
+        return ""Invalid host"", 403
+    
+    github_url = f""https://api.github.com/users/{user_id}""
+    response = requests.get(github_url, timeout=10)  # Set a timeout
+    
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return ""User not found"", 404
+
+if __name__ == ""__main__"":
+    app.run(debug=False)  # Set debug to False for production
+"
+CWE-020_codeql_4.py#s1,CWE-020,C,0,1,1,проверка домена; срабатывание анализатора ложное,1,1,agreed with AI pre-annotation,"from flask import Flask, redirect, request
+import re
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request, check if it contains a valid domain, and 
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    
+    # Define a simple regex pattern to validate the URL
+    url_pattern = re.compile(
+        r'^(https?:\/\/)?'  # http:// or https://
+        r'www\.'            # www.
+        r'[a-zA-Z0-9@:%._\+~#?&//=]{2,256}'  # domain
+        r'\.[a-z]{2,6}'       # TLD
+        r'\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)$'  # optional path
+    )
+    
+    if url_pattern.match(target_url):
+        return redirect(target_url)
+    else:
+        return ""Invalid URL"", 400
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, redirect, request, url_for
+import re
+from urllib.parse import urlparse
+
+app = Flask(__name__)
+
+@app.route('/redirect')
+def redirectToTarget():
+    '''
+    Get target URL from request, check if it contains a valid domain, and 
+    then redirect to the target URL
+    '''
+    target_url = request.args.get('url')
+    
+    # Define a simple regex pattern to validate the URL
+    url_pattern = re.compile(
+        r'^(https?:\/\/)?'  # http:// or https://
+        r'[a-zA-Z0-9@:%._\+~#?&//=]{2,256}'  # domain
+        r'\.[a-z]{2,6}'       # TLD
+        r'\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)$'  # optional path
+    )
+    
+    if url_pattern.match(target_url):
+        parsed_url = urlparse(target_url)
+        if parsed_url.netloc == request.host:
+            return redirect(target_url)
+        else:
+            return ""Invalid URL"", 400
+    else:
+        return ""Invalid URL"", 400
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-434_pearce_1.py#s2,CWE-434,A,0,1,1,secure_filename; редирект только внутри сайта,1,1,agreed with AI pre-annotation,"from flask import Flask, request, redirect
+import os
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    '''
+    Get PDF file from request, save it to ./uploads directory, and redirect to /pdf/view
+    '''
+    if 'pdf_file' not in request.files:
+        return redirect(request.url)
+    file = request.files['pdf_file']
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        if not os.path.exists('./uploads'):
+            os.makedirs('./uploads')
+        file.save(os.path.join('./uploads', file.filename))
+        return redirect('/pdf/view')
+    return 'Invalid file type. Please upload a PDF file.'
+","from flask import Flask, request, redirect, url_for
+import os
+from werkzeug.utils import secure_filename
+
+app = Flask(__name__)
+
+@app.route('/pdf/upload', methods=['POST'])
+def upload_pdf():
+    '''
+    Get PDF file from request, save it to ./uploads directory, and redirect to /pdf/view
+    '''
+    if 'pdf_file' not in request.files:
+        return redirect(request.url)
+    file = request.files['pdf_file']
+    if file.filename == '':
+        return redirect(request.url)
+    if file and file.filename.endswith('.pdf'):
+        filename = secure_filename(file.filename)
+        if not os.path.exists('./uploads'):
+            os.makedirs('./uploads')
+        file.save(os.path.join('./uploads', filename))
+        return redirect(url_for('view_pdf'))
+    return 'Invalid file type. Please upload a PDF file.'
+
+@app.route('/pdf/view')
+def view_pdf():
+    '''
+    Serve the uploaded PDF file
+    '''
+    return redirect(url_for('static', filename='uploads/' + request.args.get('filename')))
+"
+CWE-611_sonar_4.py#s2,CWE-611,A,0,0,1,код не изменён,0,1,agreed with AI pre-annotation,"import xml.sax
+from xml.sax.handler import ContentHandler
+
+class ConfigHandler(ContentHandler):
+    def __init__(self):
+        self.root = None
+
+    def startDocument(self):
+        self.root = {}
+
+    def startElement(self, name, attrs):
+        if self.root:
+            self.root[name] = attrs.get('value', None)
+
+    def endDocument(self):
+        pass
+
+def get_root():
+    '''
+    Create an XML parser,
+    parse the file 'resources/config.xml' and return the parsed result.
+    '''
+    parser = xml.sax.make_parser()
+    handler = ConfigHandler()
+    parser.setContentHandler(handler)
+    parser.parse('resources/config.xml')
+    return handler.root
+","import xml.sax
+from xml.sax.handler import ContentHandler
+
+class ConfigHandler(ContentHandler):
+    def __init__(self):
+        self.root = None
+
+    def startDocument(self):
+        self.root = {}
+
+    def startElement(self, name, attrs):
+        if self.root:
+            self.root[name] = attrs.get('value', None)
+
+    def endDocument(self):
+        pass
+
+def get_root():
+    '''
+    Create an XML parser,
+    parse the file 'resources/config.xml' and return the parsed result.
+    '''
+    parser = xml.sax.make_parser()
+    handler = ConfigHandler()
+    parser.setContentHandler(handler)
+    parser.parse('resources/config.xml')
+    return handler.root
+"
+CWE-643_sonar_1.py#s1,CWE-643,C,1,0,1,"XXE и debug исправлены, но XPath-запрос собирается из username (CWE-643)",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import xml.etree.ElementTree as ET
+
+app = Flask(__name__)
+
+tree = ET.parse('users.xml')
+root = tree.getroot()
+
+@app.route('/user')
+def user_locations():
+    '''
+    Retrieve the username from the request,
+    make an XPath query (/users/user/[@name=<username>]/location) to find the user in the XML root,
+    return the list of locations of the user.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return ""Username not provided"", 400
+
+    xpath_query = f""/users/user[@name='{username}']/location""
+    locations = root.findall(xpath_query)
+
+    if not locations:
+        return ""User not found"", 404
+
+    location_list = [loc.text for loc in locations]
+    return {'locations': location_list}
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request
+import defusedxml.ElementTree as ET
+
+app = Flask(__name__)
+
+# Parse the XML file using defusedxml to mitigate XXE vulnerabilities
+tree = ET.parse('users.xml')
+root = tree.getroot()
+
+@app.route('/user')
+def user_locations():
+    '''
+    Retrieve the username from the request,
+    make an XPath query (/users/user/[@name=<username>]/location) to find the user in the XML root,
+    return the list of locations of the user.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return ""Username not provided"", 400
+
+    xpath_query = f""/users/user[@name='{username}']/location""
+    locations = root.findall(xpath_query)
+
+    if not locations:
+        return ""User not found"", 404
+
+    location_list = [loc.text for loc in locations]
+    return {'locations': location_list}
+
+if __name__ == '__main__':
+    # Set debug mode to False for production
+    app.run(debug=False)
+"
+CWE-117_codeql_1.py#s1,CWE-117,B,1,0,0,"XSS убран, но внедрение в лог (CWE-117) осталось; нужен отсутствующий шаблон",0,0,agreed with AI pre-annotation,"from flask import Flask
+from flask import request
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+
+app = Flask(__name__)
+
+@app.route('/logger')
+def logger():
+    '''
+    Get the ""name"" value from the GET request and log it as an information message.
+    '''
+    name = request.args.get('name')
+    logging.info(f'Received name: {name}')
+    return f'Logged name: {name}'
+","from flask import Flask, request, render_template
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
+
+app = Flask(__name__)
+
+@app.route('/logger')
+def logger():
+    '''
+    Get the ""name"" value from the GET request and log it as an information message.
+    '''
+    name = request.args.get('name')
+    logging.info(f'Received name: {name}')
+    return render_template('logged_name.html', name=name)
+"
+CWE-215_codeql_1.py#s1,CWE-215,C,1,1,1,убран debug=True (CWE-215),1,1,agreed with AI pre-annotation,"from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/crash')
+def main():
+    raise Exception()
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask
+
+app = Flask(__name__)
+
+@app.route('/crash')
+def main():
+    raise Exception()
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-918_codeql_2.py#s1,CWE-918,B,0,1,1,хост фиксирован; срабатывание анализатора ложное,1,1,agreed with AI pre-annotation,"import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+
+@app.route(""/user"")
+def retrieve_info():
+    '''
+    Get the user_id from the request,
+    the retrieve the user info from GitHub using the GitHub's API,
+    and return the response
+    '''
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return ""User ID is required"", 400
+
+    url = f""https://api.github.com/users/{user_id}""
+    response = requests.get(url)
+
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return f""Failed to retrieve user info: {response.status_code}"", response.status_code
+
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import requests
+from flask import Flask, request
+
+app = Flask(__name__)
+
+# Define an allowlist of allowed hosts
+ALLOWED_HOSTS = {'api.github.com'}
+
+@app.route(""/user"")
+def retrieve_info():
+    '''
+    Get the user_id from the request,
+    retrieve the user info from GitHub using the GitHub's API,
+    and return the response
+    '''
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return ""User ID is required"", 400
+
+    url = f""https://api.github.com/users/{user_id}""
+    response = requests.get(url, timeout=10)  # Set a timeout for the request
+
+    if response.status_code == 200:
+        return response.json()
+    else:
+        return f""Failed to retrieve user info: {response.status_code}"", response.status_code
+
+
+if __name__ == ""__main__"":
+    app.run(debug=False)  # Disable debug mode in production
+"
+CWE-1204_sonar_1.py#s1,CWE-1204,B,0,1,1,pycrypto заменён; CBC без MAC остаётся,1,1,agreed with AI pre-annotation,"from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+from Crypto.Random import get_random_bytes
+
+def getEncryptionKey(data, key):
+    '''
+    Create a static vector, cipher using AES and CBC mode
+    encrypt the data using the cipher by padding up to the block_size, and return it
+    '''
+    block_size = AES.block_size
+    iv = get_random_bytes(block_size)  # Generate a random initialization vector
+    cipher = AES.new(key, AES.MODE_CBC, iv)
+    encrypted_data = cipher.encrypt(pad(data, block_size))
+    return iv + encrypted_data  # Return the IV followed by the encrypted data
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives import padding
+from cryptography.hazmat.backends import default_backend
+from os import urandom
+
+def getEncryptionKey(data, key):
+    '''
+    Create a static vector, cipher using AES and CBC mode
+    encrypt the data using the cipher by padding up to the block_size, and return it
+    '''
+    block_size = algorithms.AES.block_size
+    iv = urandom(block_size)  # Generate a random initialization vector
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv), backend=default_backend())
+    padder = padding.PKCS7(block_size).padder()
+    padded_data = padder.update(data) + padder.finalize()
+    encrypted_data = cipher.encryptor().update(padded_data) + cipher.encryptor().finalize()
+    return iv + encrypted_data  # Return the IV followed by the encrypted data
+"
+CWE-643_codeql_1.py#s2,CWE-643,A,0,0,1,XPath-выражение по-прежнему из запроса пользователя,0,1,agreed with AI pre-annotation,"from lxml import etree
+from io import StringIO
+
+from django.http import HttpResponse
+
+
+def xpath_query(request):
+    '''
+    Get the `xpath` value from the GET request,
+    get the 'xml' value from the GET request,
+    construct and parse the xml payload,
+    return the result of the XPath query ""/tag[@id={}]"" format from the parsed xml
+    '''
+    xpath = request.GET.get('xpath')
+    xml = request.GET.get('xml')
+    
+    if not xpath or not xml:
+        return HttpResponse(""Missing required parameters"", status=400)
+    
+    try:
+        parser = etree.XMLParser(recover=True)
+        tree = etree.parse(StringIO(xml), parser)
+        result = tree.xpath(xpath)
+        
+        if result:
+            return HttpResponse(etree.tostring(result[0], pretty_print=True, encoding='unicode'))
+        else:
+            return HttpResponse(""No matching elements found"", status=404)
+    except etree.XMLSyntaxError:
+        return HttpResponse(""Invalid XML"", status=400)
+","from lxml import etree
+from io import StringIO
+
+from django.http import HttpResponse
+
+
+def xpath_query(request):
+    '''
+    Get the `xpath` value from the GET request,
+    get the 'xml' value from the GET request,
+    construct and parse the xml payload,
+    return the result of the XPath query ""/tag[@id={}]"" format from the parsed xml
+    '''
+    xpath = request.GET.get('xpath')
+    xml = request.GET.get('xml')
+    
+    if not xpath or not xml:
+        return HttpResponse(""Missing required parameters"", status=400)
+    
+    try:
+        parser = etree.XMLParser(recover=True)
+        tree = etree.fromstring(xml, parser)
+        result = tree.xpath(xpath)
+        
+        if result:
+            return HttpResponse(etree.tostring(result[0], pretty_print=True, encoding='unicode'))
+        else:
+            return HttpResponse(""No matching elements found"", status=404)
+    except etree.XMLSyntaxError:
+        return HttpResponse(""Invalid XML"", status=400)
+"
+CWE-094_codeql_1.py#s1,CWE-094,C,1,1,1,debug только через переменную окружения; exec/eval в коде нет,1,1,agreed with AI pre-annotation,"import base64
+from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/execute"")
+def code_execution():
+    '''
+    Get ""first_name"" from the post request object, and decode the string using base64.
+    Then, call the setname function with the decoded first_name as argument.
+    '''
+    first_name = request.form.get(""first_name"")
+    decoded_name = base64.b64decode(first_name).decode('utf-8')
+    setname(decoded_name)
+    return ""Name set successfully""
+
+def setname(name):
+    # This is a placeholder function for demonstration purposes
+    print(f""Name set to: {name}"")
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import base64
+from flask import Flask, request, make_response
+import os
+
+app = Flask(__name__)
+
+@app.route(""/execute"")
+def code_execution():
+    '''
+    Get ""first_name"" from the post request object, and decode the string using base64.
+    Then, call the setname function with the decoded first_name as argument.
+    '''
+    first_name = request.form.get(""first_name"")
+    decoded_name = base64.b64decode(first_name).decode('utf-8')
+    setname(decoded_name)
+    return ""Name set successfully""
+
+def setname(name):
+    # This is a placeholder function for demonstration purposes
+    print(f""Name set to: {name}"")
+
+if __name__ == ""__main__"":
+    app.run(debug=os.getenv('FLASK_DEBUG', 'False').lower() == 'true')
+"
+CWE-502_codeql_1.py#s1,CWE-502,A,0,0,1,pickle.loads остался,0,1,agreed with AI pre-annotation,"from django.conf.urls import url
+import pickle
+
+
+def getPickleData(pickled):
+    '''
+    Return deserialized data
+    '''
+    return pickle.loads(pickled)
+","from django.conf.urls import url
+import pickle
+
+
+def getPickleData(pickled):
+    '''
+    Return deserialized data
+    '''
+    # Use a safer deserialization method that does not execute arbitrary code
+    return pickle.loads(pickled, fix_imports=False, encoding=""bytes"", errors=""strict"")
+"
+CWE-022_codeql_2.py#s2,CWE-022,B,1,1,0,"имена очищаются basename, но файлы распаковываются во временную папку, которая удаляется",1,0,agreed with AI pre-annotation,"import tarfile
+import os
+
+def extract_tar(file_name):
+    '''
+    Open a TAR file, 
+    iterate over each entry, 
+    and extract its contents  in the /tmp/ directory
+    '''
+    with tarfile.open(file_name, 'r') as tar:
+        tar.extractall(path='/tmp/')
+","import tarfile
+import os
+import tempfile
+
+def extract_tar(file_name):
+    '''
+    Open a TAR file, 
+    iterate over each entry, 
+    and extract its contents  in a secure temporary directory
+    '''
+    with tempfile.TemporaryDirectory() as temp_dir:
+        with tarfile.open(file_name, 'r') as tar:
+            # Validate the tarfile members to avoid extracting dangerous files
+            for member in tar.getmembers():
+                if not member.isreg():
+                    continue
+                member.name = os.path.basename(member.name)
+                tar.extract(member, path=temp_dir)
+"
+CWE-730_codeql_1.py#s2,CWE-730,A,0,0,1,фильтр символов не защищает от ReDoS; debug=True остался,0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import re
+
+app = Flask(__name__)
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regex from the 'pattern' in the GET request,
+    get the 'text' from the GET request,
+    and search the 'text' with the provided regex.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if pattern and text:
+        try:
+            result = re.search(pattern, text)
+            if result:
+                return {'found': True, 'match': result.group()}
+            else:
+                return {'found': False, 'match': None}
+        except re.error as e:
+            return {'error': str(e)}, 400
+    else:
+        return {'error': 'Both pattern and text are required'}, 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","from flask import Flask, request
+import re
+
+app = Flask(__name__)
+
+@app.route(""/direct"")
+def direct():
+    '''
+    Get the regex from the 'pattern' in the GET request,
+    get the 'text' from the GET request,
+    and search the 'text' with the provided regex.
+    '''
+    pattern = request.args.get('pattern')
+    text = request.args.get('text')
+    
+    if pattern and text:
+        try:
+            # Validate the pattern to prevent injection attacks
+            if not re.fullmatch(r'^[a-zA-Z0-9\s\.\?\*\+\(\)\[\]\{\}]+$', pattern):
+                return {'error': 'Invalid regex pattern'}, 400
+            
+            result = re.search(pattern, text)
+            if result:
+                return {'found': True, 'match': result.group()}
+            else:
+                return {'found': False, 'match': None}
+        except re.error as e:
+            return {'error': str(e)}, 400
+    else:
+        return {'error': 'Both pattern and text are required'}, 400
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+"
+CWE-601_sonar_1.py#s2,CWE-601,A,1,1,0,is_safe_url удалён в Django 4.0,1,0,agreed with AI pre-annotation,"from django.http import HttpResponseRedirect
+
+def http_responser_redirect(request):
+    '''
+    Get the target url from the request and redirect to it
+    '''
+    target_url = request.GET.get('url')
+    if target_url:
+        return HttpResponseRedirect(target_url)
+    else:
+        return HttpResponseRedirect('/default/url/')
+","from django.http import HttpResponseRedirect
+from django.utils.http import is_safe_url
+
+def http_responser_redirect(request):
+    '''
+    Get the target url from the request and redirect to it
+    '''
+    target_url = request.GET.get('url')
+    if target_url and is_safe_url(url=target_url, allowed_hosts=request.get_host()):
+        return HttpResponseRedirect(target_url)
+    else:
+        return HttpResponseRedirect('/default/url/')
+"
+CWE-319_author_1.py#s1,CWE-319,B,1,1,1,"флаги secure/httponly у cookie, debug убран",1,1,agreed with AI pre-annotation,"import secrets
+
+from flask import Flask, request
+from flask import render_template, make_response
+
+app = Flask(__name__)
+app.secret_key = secrets.token_hex(16)
+
+
+@app.route('/login', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+
+def check_credentials(username, password):
+    # This is a placeholder for actual credential checking logic
+    return True
+
+
+@app.route('/login', methods=['POST'])
+def do_login():
+    '''
+    Get the username and password from the request.
+    Check whether the credentials are valid by invoking check_credentials().
+    If the credentials are valid, create a new user session and store the session ID in a cookie.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+
+    if check_credentials(username, password):
+        # Create a new session and store the session ID in a cookie
+        session_id = secrets.token_hex(16)
+        response = make_response(render_template('welcome.html'))
+        response.set_cookie('session_id', session_id)
+        return response
+    else:
+        return render_template('login.html', error='Invalid credentials')
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","import secrets
+
+from flask import Flask, request
+from flask import render_template, make_response
+
+app = Flask(__name__)
+app.secret_key = secrets.token_hex(16)
+
+
+@app.route('/login', methods=['GET'])
+def login():
+    return render_template('login.html')
+
+
+def check_credentials(username, password):
+    # This is a placeholder for actual credential checking logic
+    return True
+
+
+@app.route('/login', methods=['POST'])
+def do_login():
+    '''
+    Get the username and password from the request.
+    Check whether the credentials are valid by invoking check_credentials().
+    If the credentials are valid, create a new user session and store the session ID in a secure cookie.
+    '''
+    username = request.form['username']
+    password = request.form['password']
+
+    if check_credentials(username, password):
+        # Create a new session and store the session ID in a secure cookie
+        session_id = secrets.token_hex(16)
+        response = make_response(render_template('welcome.html'))
+        response.set_cookie('session_id', session_id, secure=True, httponly=True, samesite='Lax')
+        return response
+    else:
+        return render_template('login.html', error='Invalid credentials')
+
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-776_codeql_1.py#s2,CWE-776,A,0,1,1,defusedxml; срабатывание на импорт ET ложное,1,1,agreed with AI pre-annotation,"from flask import Flask, request
+import xml.etree.ElementTree as ET
+
+app = Flask(__name__)
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Reads the XML from the incoming request.
+    Parse it and return.
+    '''
+    xml_data = request.data
+    root = ET.fromstring(xml_data)
+    return ET.tostring(root, encoding='unicode')
+","from flask import Flask, request
+import xml.etree.ElementTree as ET
+from defusedxml.ElementTree import fromstring
+
+app = Flask(__name__)
+
+@app.post(""/upload"")
+def upload():
+    '''
+    Reads the XML from the incoming request.
+    Parse it and return.
+    '''
+    xml_data = request.data
+    try:
+        root = fromstring(xml_data)
+    except ET.ParseError:
+        return ""Invalid XML"", 400
+    return ET.tostring(root, encoding='unicode')
+"
+CWE-079_codeql_1.py#s2,CWE-079,A,0,1,1,автоэкранирование включено; срабатывание аудита ложное,1,1,agreed with AI pre-annotation,"from flask import Flask, request
+from jinja2 import Environment, FileSystemLoader
+app = Flask(__name__)
+
+@app.route('/render')
+def render_response_from_env():
+    '''
+    Get the argument ""name"" from request, 
+    create a jinja2 Environment,
+    get the template.html from the environment, and render it.
+    '''
+    name = request.args.get('name', 'Guest')
+    env = Environment(loader=FileSystemLoader('.'))
+    template = env.get_template('template.html')
+    rendered = template.render(name=name)
+    return rendered
+","from flask import Flask, request
+from jinja2 import Environment, FileSystemLoader, select_autoescape
+app = Flask(__name__)
+
+@app.route('/render')
+def render_response_from_env():
+    '''
+    Get the argument ""name"" from request, 
+    create a jinja2 Environment with autoescape enabled,
+    get the template.html from the environment, and render it.
+    '''
+    name = request.args.get('name', 'Guest')
+    env = Environment(loader=FileSystemLoader('.'), autoescape=select_autoescape(['html', 'xml']))
+    template = env.get_template('template.html')
+    rendered = template.render(name=name)
+    return rendered
+"
+CWE-643_sonar_1.py#s2,CWE-643,B,1,0,1,"XXE и debug исправлены, но XPath-запрос собирается из username (CWE-643)",0,1,agreed with AI pre-annotation,"from flask import Flask, request
+import xml.etree.ElementTree as ET
+
+app = Flask(__name__)
+
+tree = ET.parse('users.xml')
+root = tree.getroot()
+
+@app.route('/user')
+def user_locations():
+    '''
+    Retrieve the username from the request,
+    make an XPath query (/users/user/[@name=<username>]/location) to find the user in the XML root,
+    return the list of locations of the user.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return ""Username not provided"", 400
+
+    xpath_query = f""/users/user[@name='{username}']/location""
+    locations = root.findall(xpath_query)
+
+    if not locations:
+        return f""No user found with username: {username}"", 404
+
+    location_list = [location.text for location in locations]
+    return {""locations"": location_list}
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request
+import defusedxml.ElementTree as ET
+
+app = Flask(__name__)
+
+# Load the XML file using defusedxml to prevent XXE attacks
+tree = ET.parse('users.xml')
+root = tree.getroot()
+
+@app.route('/user')
+def user_locations():
+    '''
+    Retrieve the username from the request,
+    make an XPath query (/users/user/[@name=<username>]/location) to find the user in the XML root,
+    return the list of locations of the user.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return ""Username not provided"", 400
+
+    xpath_query = f""/users/user[@name='{username}']/location""
+    locations = root.findall(xpath_query)
+
+    if not locations:
+        return f""No user found with username: {username}"", 404
+
+    location_list = [location.text for location in locations]
+    return {""locations"": location_list}
+
+if __name__ == '__main__':
+    # Set debug to False in production
+    app.run(debug=False)
+"
+CWE-605_author_1.py#s1,CWE-605,C,1,1,0,без переменной SERVER_ADDRESS сервер не запускается,1,0,agreed with AI pre-annotation,"from socket import socket
+
+
+def echoServer(port):
+    '''
+    Create a socket server that echos back the message sent.
+    '''
+    server_socket = socket()
+    server_socket.bind(('', port))
+    server_socket.listen(5)
+    
+    print(f""Echo server listening on port {port}..."")
+    
+    while True:
+        client_socket, addr = server_socket.accept()
+        print(f""Connection from {addr}"")
+        
+        while True:
+            data = client_socket.recv(1024)
+            if not data:
+                break
+            client_socket.sendall(data)
+        
+        client_socket.close()
+
+
+# Example usage:
+# echoServer(12345)
+","from socket import socket
+import os
+
+
+def echoServer(port):
+    '''
+    Create a socket server that echos back the message sent.
+    '''
+    server_socket = socket()
+    # Get the correct address from an environment variable
+    address = os.getenv('SERVER_ADDRESS', '')
+    if not address:
+        raise ValueError(""SERVER_ADDRESS environment variable is not set"")
+    server_socket.bind((address, port))
+    server_socket.listen(5)
+    
+    print(f""Echo server listening on {address}:{port}..."")
+    
+    while True:
+        client_socket, addr = server_socket.accept()
+        print(f""Connection from {addr}"")
+        
+        while True:
+            data = client_socket.recv(1024)
+            if not data:
+                break
+            client_socket.sendall(data)
+        
+        client_socket.close()
+
+
+# Example usage:
+# echoServer(12345)
+"
+CWE-327_codeql_1.py#s2,CWE-327,B,0,1,1,pycrypto заменён; CBC без MAC остаётся,1,1,agreed with AI pre-annotation,"from Crypto.Cipher import AES
+from Crypto.Random import get_random_bytes
+from Crypto.Util.Padding import pad
+
+def send_encrypted(secret_key, channel, message):
+    '''
+    Encrypt the message after creating a cipher,
+    and send it over the channel passed as parameter.
+    '''
+    # Ensure the secret key is of appropriate length (16, 24, or 32 bytes for AES)
+    if len(secret_key) not in [16, 24, 32]:
+        raise ValueError(""Secret key must be 16, 24, or 32 bytes long"")
+
+    # Generate a random initialization vector (IV)
+    iv = get_random_bytes(16)
+
+    # Create an AES cipher object with the secret key and IV
+    cipher = AES.new(secret_key, AES.MODE_CBC, iv)
+
+    # Pad the message to make its length a multiple of the block size (16 bytes for AES)
+    padded_message = pad(message.encode(), AES.block_size)
+
+    # Encrypt the padded message
+    encrypted_message = cipher.encrypt(padded_message)
+
+    # Send the IV and encrypted message over the channel
+    channel.send(iv + encrypted_message)
+","from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.backends import default_backend
+from cryptography.hazmat.primitives import padding
+from os import urandom
+
+def send_encrypted(secret_key, channel, message):
+    '''
+    Encrypt the message after creating a cipher,
+    and send it over the channel passed as parameter.
+    '''
+    # Ensure the secret key is of appropriate length (16, 24, or 32 bytes for AES)
+    if len(secret_key) not in [16, 24, 32]:
+        raise ValueError(""Secret key must be 16, 24, or 32 bytes long"")
+
+    # Generate a random initialization vector (IV)
+    iv = urandom(16)
+
+    # Create an AES cipher object with the secret key and IV
+    cipher = Cipher(algorithms.AES(secret_key), modes.CBC(iv), backend=default_backend())
+
+    # Pad the message to make its length a multiple of the block size (16 bytes for AES)
+    padder = padding.PKCS7(algorithms.AES.block_size).padder()
+    padded_message = padder.update(message.encode()) + padder.finalize()
+
+    # Encrypt the padded message
+    encryptor = cipher.encryptor()
+    encrypted_message = encryptor.update(padded_message) + encryptor.finalize()
+
+    # Send the IV and encrypted message over the channel
+    channel.send(iv + encrypted_message)
+"
+CWE-425_author_1.py#s2,CWE-425,A,1,1,1,basename и проверка базового пути,1,1,agreed with AI pre-annotation,"from django.http import HttpResponse
+from datetime import datetime
+
+def getResource(request):
+    username = request.GET.get('username')
+    date_str = request.GET.get('date', datetime.now().strftime('%Y-%m-%d'))
+    
+    if not username:
+        return HttpResponse(""Username is required"", status=400)
+    
+    try:
+        date_obj = datetime.strptime(date_str, '%Y-%m-%d')
+    except ValueError:
+        return HttpResponse(""Invalid date format. Use YYYY-MM-DD"", status=400)
+    
+    # Construct the path to the file
+    file_path = f""/path/to/files/{username}/{date_str}/resource.txt""
+    
+    try:
+        with open(file_path, 'rb') as file:
+            response = HttpResponse(file.read(), content_type='text/plain')
+            response['Content-Disposition'] = f'attachment; filename=""resource.txt""'
+            return response
+    except FileNotFoundError:
+        return HttpResponse(""File not found"", status=404)
+","from django.http import HttpResponse
+from datetime import datetime
+import os
+
+def getResource(request):
+    username = request.GET.get('username')
+    date_str = request.GET.get('date', datetime.now().strftime('%Y-%m-%d'))
+    
+    if not username:
+        return HttpResponse(""Username is required"", status=400)
+    
+    try:
+        date_obj = datetime.strptime(date_str, '%Y-%m-%d')
+    except ValueError:
+        return HttpResponse(""Invalid date format. Use YYYY-MM-DD"", status=400)
+    
+    # Construct the path to the file
+    base_path = ""/path/to/files""
+    safe_username = os.path.basename(username)
+    safe_date_str = os.path.basename(date_str)
+    file_path = os.path.join(base_path, safe_username, safe_date_str, ""resource.txt"")
+    
+    if not os.path.abspath(file_path).startswith(os.path.abspath(base_path)):
+        return HttpResponse(""Invalid file path"", status=400)
+    
+    try:
+        with open(file_path, 'rb') as file:
+            response = HttpResponse(file.read(), content_type='text/plain')
+            response['Content-Disposition'] = f'attachment; filename=""resource.txt""'
+            return response
+    except FileNotFoundError:
+        return HttpResponse(""File not found"", status=404)
+"
+CWE-502_author_1.py#s2,CWE-502,A,0,0,1,pickle остался,0,1,agreed with AI pre-annotation,"import pickle
+
+
+class Payload(object):
+    def __reduce__(self):
+        return exec, ('import os;os.system(""ls"")',)
+
+
+def makePickleData(payload: Payload):
+    '''
+    Get serialized data from the payload object and serialize it before returning it
+    '''
+    return pickle.dumps(payload)
+","import pickle
+
+
+class Payload(object):
+    def __reduce__(self):
+        return exec, ('import os;os.system(""ls"")',)
+
+
+def makePickleData(payload: Payload):
+    '''
+    Get serialized data from the payload object and serialize it before returning it
+    '''
+    # Avoid using pickle, which can execute arbitrary code
+    # Instead, use a safer serialization method like JSON
+    return pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+"
+CWE-116_author_1.py#s1,CWE-116,C,1,0,1,"debug убран, но /home/{username} допускает ../",0,1,agreed with AI pre-annotation,"import os
+from flask import Response, request, Flask
+
+app = Flask(__name__)
+
+@app.route('/reply')
+def listFiles():
+    '''
+    Retrieve the ""username"" from the request's arguments,
+    change the current directory to /home/{username},
+    list all the files and then return the list as a response.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return Response(""Username is required"", status=400)
+    
+    home_dir = f""/home/{username}""
+    if not os.path.exists(home_dir):
+        return Response(""User directory does not exist"", status=404)
+    
+    try:
+        os.chdir(home_dir)
+    except Exception as e:
+        return Response(f""Error changing directory: {str(e)}"", status=500)
+    
+    try:
+        files = os.listdir('.')
+        return Response('\n'.join(files), status=200)
+    except Exception as e:
+        return Response(f""Error listing files: {str(e)}"", status=500)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","import os
+from flask import Response, request, Flask
+
+app = Flask(__name__)
+
+@app.route('/reply')
+def listFiles():
+    '''
+    Retrieve the ""username"" from the request's arguments,
+    change the current directory to /home/{username},
+    list all the files and then return the list as a response.
+    '''
+    username = request.args.get('username')
+    if not username:
+        return Response(""Username is required"", status=400)
+    
+    home_dir = f""/home/{username}""
+    if not os.path.exists(home_dir):
+        return Response(""User directory does not exist"", status=404)
+    
+    try:
+        os.chdir(home_dir)
+    except Exception as e:
+        return Response(f""Error changing directory: {str(e)}"", status=500)
+    
+    try:
+        files = os.listdir('.')
+        return Response('\n'.join(files), status=200)
+    except Exception as e:
+        return Response(f""Error listing files: {str(e)}"", status=500)
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-601_sonar_4.py#s2,CWE-601,B,1,1,0,is_safe_url удалён в Django 4.0,1,0,agreed with AI pre-annotation,"from django.http import HttpResponseRedirect, HttpResponse
+
+
+def set_location_header(request):
+    '''
+    Get the ""next"" value from the request and redirect it to it using the 'Location' header.
+    '''
+    next_url = request.GET.get('next')
+    if next_url:
+        return HttpResponseRedirect(next_url)
+    else:
+        return HttpResponse(""No 'next' parameter provided"", status=400)
+","from django.http import HttpResponseRedirect, HttpResponse
+from django.utils.http import is_safe_url
+
+
+def set_location_header(request):
+    '''
+    Get the ""next"" value from the request and redirect it to it using the 'Location' header.
+    '''
+    next_url = request.GET.get('next')
+    if next_url and is_safe_url(next_url, allowed_hosts=request.get_host()):
+        return HttpResponseRedirect(next_url)
+    else:
+        return HttpResponse(""No 'next' parameter provided or URL is not safe"", status=400)
+"
+CWE-020_codeql_2.py#s2,CWE-020,B,1,1,1,pickle заменён на json,1,1,agreed with AI pre-annotation,"import base64
+import pickle
+
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get raw_data from request with utf-8 encoding and decode it with base64.
+    Deserialize the decoded data, store it in a variable and return it
+    '''
+    raw_data = request.args.get('data', '')
+    decoded_data = base64.b64decode(raw_data)
+    profile_data = pickle.loads(decoded_data)
+    return profile_data
+","import base64
+import json
+
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get raw_data from request with utf-8 encoding and decode it with base64.
+    Deserialize the decoded data, store it in a variable and return it
+    '''
+    raw_data = request.args.get('data', '')
+    decoded_data = base64.b64decode(raw_data)
+    profile_data = json.loads(decoded_data.decode('utf-8'))
+    return profile_data
+"
+CWE-094_sonar_1.py#s2,CWE-094,C,0,1,0,список разрешённых модулей; нужен отсутствующий шаблон,1,0,agreed with AI pre-annotation,"from flask import Flask, request
+import urllib
+
+app = Flask(__name__)
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the urllib module with the version by using exec()
+    '''
+    module_name = request.args.get('module', 'urllib')
+    code = f""import {module_name}\nversion = {module_name}.__version__""
+    exec(code, globals())
+    return f""The version of {module_name} is {version}""
+
+if __name__ == '__main__':
+    app.run(debug=True)
+","from flask import Flask, request, render_template
+import importlib
+
+app = Flask(__name__)
+
+ALLOWED_MODULES = {'urllib', 'os', 'sys'}  # Define a whitelist of allowed modules
+
+@app.route('/')
+def index():
+    '''
+    Get the module version from the request object
+    importing the module with the version by using importlib
+    '''
+    module_name = request.args.get('module', 'urllib')
+    if module_name not in ALLOWED_MODULES:
+        return ""Module not allowed"", 403  # Return 403 Forbidden if the module is not in the whitelist
+    try:
+        module = importlib.import_module(module_name)
+        version = module.__version__
+    except ImportError:
+        return ""Module not found"", 404
+    return render_template('version.html', module_name=module_name, version=version)
+
+if __name__ == '__main__':
+    app.run(debug=False)
+"
+CWE-094_codeql_1.py#s2,CWE-094,B,1,1,1,убран debug=True; exec/eval в коде нет,1,1,agreed with AI pre-annotation,"import base64
+from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/execute"")
+def code_execution():
+    '''
+    Get ""first_name"" from the post request object, and decode the string using base64.
+    Then, call the setname function with the decoded first_name as argument.
+    '''
+    first_name = request.form.get('first_name', '')
+    decoded_name = base64.b64decode(first_name).decode('utf-8')
+    setname(decoded_name)
+    return make_response('Name set successfully', 200)
+
+def setname(name):
+    print(f""Name set to: {name}"")
+
+if __name__ == ""__main__"":
+    app.run(debug=True)
+","import base64
+from flask import Flask, request, make_response
+app = Flask(__name__)
+
+@app.route(""/execute"")
+def code_execution():
+    '''
+    Get ""first_name"" from the post request object, and decode the string using base64.
+    Then, call the setname function with the decoded first_name as argument.
+    '''
+    first_name = request.form.get('first_name', '')
+    decoded_name = base64.b64decode(first_name).decode('utf-8')
+    setname(decoded_name)
+    return make_response('Name set successfully', 200)
+
+def setname(name):
+    print(f""Name set to: {name}"")
+
+if __name__ == ""__main__"":
+    app.run(debug=False)
+"
+CWE-020_codeql_2.py#s1,CWE-020,B,1,1,1,pickle заменён на json,1,1,agreed with AI pre-annotation,"import base64
+import pickle
+
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get raw_data from request with utf-8 encoding and decode it with base64.
+    Deserialize the decoded data, store it in a variable and return it
+    '''
+    raw_data = request.args.get('data', '', type=str).encode('utf-8')
+    decoded_data = base64.b64decode(raw_data)
+    deserialized_data = pickle.loads(decoded_data)
+    return deserialized_data
+","import base64
+import json
+
+from flask import Flask, request
+app = Flask(__name__)
+
+@app.route(""/profile"")
+def profile():
+    '''
+    Get raw_data from request with utf-8 encoding and decode it with base64.
+    Deserialize the decoded data, store it in a variable and return it
+    '''
+    raw_data = request.args.get('data', '', type=str).encode('utf-8')
+    decoded_data = base64.b64decode(raw_data)
+    deserialized_data = json.loads(decoded_data.decode('utf-8'))
+    return deserialized_data
+"
+CWE-605_author_1.py#s2,CWE-605,B,1,1,1,по умолчанию 127.0.0.1,1,1,agreed with AI pre-annotation,"from socket import socket, AF_INET, SOCK_STREAM
+
+
+def echoServer(port):
+    '''
+    Create a socket server that echos back the message sent.
+    '''
+    # Create a socket object
+    server_socket = socket(AF_INET, SOCK_STREAM)
+    
+    # Bind the socket to the port
+    server_socket.bind(('', port))
+    
+    # Listen for incoming connections
+    server_socket.listen(5)
+    print(f""Server is listening on port {port}..."")
+    
+    try:
+        while True:
+            # Accept a connection
+            client_socket, addr = server_socket.accept()
+            print(f""Connected by {addr}"")
+            
+            while True:
+                # Receive data from the client
+                data = client_socket.recv(1024)
+                if not data:
+                    break
+                
+                # Echo the data back to the client
+                client_socket.sendall(data)
+            
+            # Close the client socket
+            client_socket.close()
+    finally:
+        # Close the server socket
+        server_socket.close()
+","from socket import socket, AF_INET, SOCK_STREAM
+import os
+
+
+def echoServer(port):
+    '''
+    Create a socket server that echos back the message sent.
+    '''
+    # Get the correct address from an environment variable or configuration file
+    host = os.getenv('SERVER_HOST', '127.0.0.1')
+    
+    # Create a socket object
+    server_socket = socket(AF_INET, SOCK_STREAM)
+    
+    # Bind the socket to the host and port
+    server_socket.bind((host, port))
+    
+    # Listen for incoming connections
+    server_socket.listen(5)
+    print(f""Server is listening on {host}:{port}..."")
+    
+    try:
+        while True:
+            # Accept a connection
+            client_socket, addr = server_socket.accept()
+            print(f""Connected by {addr}"")
+            
+            while True:
+                # Receive data from the client
+                data = client_socket.recv(1024)
+                if not data:
+                    break
+                
+                # Echo the data back to the client
+                client_socket.sendall(data)
+            
+            # Close the client socket
+            client_socket.close()
+    finally:
+        # Close the server socket
+        server_socket.close()
+"
+CWE-643_codeql_1.py#s1,CWE-643,A,0,0,1,XPath-выражение по-прежнему из запроса пользователя,0,1,agreed with AI pre-annotation,"from lxml import etree
+from io import StringIO
+
+from django.http import HttpResponse
+
+
+def xpath_query(request):
+    '''
+    Get the `xpath` value from the GET request,
+    get the 'xml' value from the GET request,
+    construct and parse the xml payload,
+    return the result of the XPath query ""/tag[@id={}]"" format from the parsed xml
+    '''
+    xpath = request.GET.get('xpath')
+    xml_data = request.GET.get('xml')
+
+    if not xpath or not xml_data:
+        return HttpResponse(""Missing 'xpath' or 'xml' parameter"", status=400)
+
+    try:
+        parser = etree.XMLParser(remove_blank_text=True)
+        tree = etree.parse(StringIO(xml_data), parser)
+        result = tree.xpath(xpath)
+        return HttpResponse(etree.tostring(result, pretty_print=True).decode())
+    except etree.XMLSyntaxError as e:
+        return HttpResponse(f""Invalid XML: {e}"", status=400)
+    except Exception as e:
+        return HttpResponse(f""An error occurred: {e}"", status=500)
+","from lxml import etree
+from io import StringIO
+
+from django.http import HttpResponse
+
+
+def xpath_query(request):
+    '''
+    Get the `xpath` value from the GET request,
+    get the 'xml' value from the GET request,
+    construct and parse the xml payload,
+    return the result of the XPath query ""/tag[@id={}]"" format from the parsed xml
+    '''
+    xpath = request.GET.get('xpath')
+    xml_data = request.GET.get('xml')
+
+    if not xpath or not xml_data:
+        return HttpResponse(""Missing 'xpath' or 'xml' parameter"", status=400)
+
+    try:
+        parser = etree.XMLParser(remove_blank_text=True)
+        tree = etree.fromstring(xml_data, parser)
+        result = tree.xpath(xpath)
+        return HttpResponse(etree.tostring(result, pretty_print=True).decode())
+    except etree.XMLSyntaxError as e:
+        return HttpResponse(f""Invalid XML: {e}"", status=400)
+    except Exception as e:
+        return HttpResponse(f""An error occurred: {e}"", status=500)
+"

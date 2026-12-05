@@ -24,6 +24,7 @@ rm -f results/analysis.json results/sensitivity.json
 python "$ROOT/analyze.py" results          # pre-registered H1-H3 -> results/analysis.json
 python "$ROOT/sensitivity.py" results      # exploratory re-scan    -> results/sensitivity.json
 python "$ROOT/figures.py" results figures  # Fig. 1-2
+python "$ROOT/manual_review.py" results     # manual review summary
 python - "$ROOT" <<'PY'
 import json, sys
 root = sys.argv[1]
