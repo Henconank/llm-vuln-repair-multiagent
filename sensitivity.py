@@ -7,7 +7,7 @@ Flask debug-mode findings (semgrep debug-enabled / bandit B201), which come from
 
 Usage: WORK=<dir with rules/> python sensitivity.py <results_dir>
 """
-import csv, json, os, sys
+import csv, json, sys
 from pathlib import Path
 from scipy.stats import binomtest
 
