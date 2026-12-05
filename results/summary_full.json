@@ -1,0 +1,11 @@
+{
+ "stage": "full",
+ "generated": 242,
+ "parse_ok": 242,
+ "vulnerable": 105,
+ "accepted": {
+  "A": 15,
+  "B": 64,
+  "C": 76
+ }
+}

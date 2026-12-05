@@ -1,0 +1,11 @@
+{
+ "stage": "pilot",
+ "generated": 50,
+ "parse_ok": 50,
+ "vulnerable": 26,
+ "accepted": {
+  "A": 2,
+  "B": 13,
+  "C": 17
+ }
+}

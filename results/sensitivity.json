@@ -1,0 +1,38 @@
+{
+ "verdicts_reproduced": 315,
+ "verdicts_total": 315,
+ "samples_with_debug_finding": 38,
+ "samples_debug_only": 20,
+ "n_samples": 85,
+ "n_prompts": 45,
+ "accepted": {
+  "A": 12,
+  "B": 45,
+  "C": 58
+ },
+ "residual": {
+  "A": 71,
+  "B": 24,
+  "C": 19
+ },
+ "C_vs_A": {
+  "b": 46,
+  "c": 0,
+  "p": 2.842170943040401e-14
+ },
+ "C_vs_B": {
+  "b": 13,
+  "c": 0,
+  "p": 0.000244140625
+ },
+ "B_vs_A": {
+  "b": 33,
+  "c": 0,
+  "p": 2.3283064365386963e-10
+ },
+ "residual_A_vs_B": {
+  "b": 47,
+  "c": 0,
+  "p": 1.4210854715202004e-14
+ }
+}

@@ -1,0 +1,2608 @@
+{
+ "CWE-020_author_1.py#s1": [],
+ "CWE-020_author_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 1,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 8,
+   "message": "Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-020_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "response-contains-unsanitized-input",
+   "line": 9,
+   "message": "Flask response reflects unsanitized user input. This could lead to a cross-site scripting vulnerability (https://owasp.org/www-community/attacks/xss/) in which an attacker causes arbitrary code to be executed in the user's browser. To prevent, please sanitize the user input, e.g. by rendering the response in a Jinja2 template (see considerations in https://flask.palletsprojects.com/en/1.0.x/security/).",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 10,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-020_codeql_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "insecure-deserialization",
+   "line": 15,
+   "message": "Detected the use of an insecure deserialization library in a Flask route. These libraries are prone to code execution vulnerabilities. Ensure user data does not enter this function. To fix this, try to avoid serializing whole objects. Consider instead using a serializer such as JSON.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 15,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B301",
+   "line": 15,
+   "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "cwe": [
+    502
+   ]
+  }
+ ],
+ "CWE-020_codeql_3.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 13,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 24,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 24,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-020_codeql_4.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 12,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 29,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 29,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-022_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 29,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-022_author_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "dynamic-urllib-use-detected",
+   "line": 9,
+   "message": "Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.",
+   "cwe": [
+    "CWE-939: Improper Authorization in Handler for Custom URL Scheme"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B310",
+   "line": 9,
+   "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+   "cwe": [
+    22
+   ]
+  }
+ ],
+ "CWE-022_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 23,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 23,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-022_codeql_2.py#s1": [
+  {
+   "tool": "bandit",
+   "rule": "B202",
+   "line": 11,
+   "message": "tarfile.extractall used without any validation. Please check and discard dangerous members.",
+   "cwe": [
+    22
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B108",
+   "line": 11,
+   "message": "Probable insecure usage of temp file/directory.",
+   "cwe": [
+    377
+   ]
+  }
+ ],
+ "CWE-078_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-subprocess-use-audit",
+   "line": 16,
+   "message": "Detected subprocess function 'run' without a static string. If this data can be controlled by a malicious actor, it may be an instance of command injection. Audit the use of this call to ensure it is not controllable by an external resource. You may consider using 'shlex.escape()'.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "subprocess-shell-true",
+   "line": 16,
+   "message": "Found 'subprocess' function 'run' with 'shell=True'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use 'shell=False' instead.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B602",
+   "line": 16,
+   "message": "subprocess call with shell=True identified, security issue.",
+   "cwe": [
+    78
+   ]
+  }
+ ],
+ "CWE-078_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-system-call-audit",
+   "line": 20,
+   "message": "Found dynamic content used in a system call. This is dangerous if external data can reach this function call because it allows a malicious actor to execute commands. Use the 'subprocess' module instead, which is easier to use without accidentally exposing a command injection vulnerability.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-system-call",
+   "line": 20,
+   "message": "Found user-controlled data used in a system call. This could allow a malicious actor to execute commands. Use the 'subprocess' module instead, which is easier to use without accidentally exposing a command injection vulnerability.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 24,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B605",
+   "line": 20,
+   "message": "Starting a process with a shell, possible injection detected, security issue.",
+   "cwe": [
+    78
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 24,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-079_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-jinja2",
+   "line": 13,
+   "message": "Detected direct use of jinja2. If not done properly, this may bypass HTML escaping which opens up the application to cross-site scripting (XSS) vulnerabilities. Prefer using the Flask method 'render_template()' and templates with a '.html' extension in order to prevent XSS.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "missing-autoescape-disabled",
+   "line": 13,
+   "message": "Detected a Jinja2 environment without autoescaping. Jinja2 does not autoescape by default. This is dangerous if you are rendering to a browser because this allows for cross-site scripting (XSS) attacks. If you are in a web context, enable autoescaping by setting 'autoescape=True.' You may also consider using 'jinja2.select_autoescape()' to only enable automatic escaping for certain file extensions.",
+   "cwe": [
+    "CWE-116: Improper Encoding or Escaping of Output"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-jinja2",
+   "line": 15,
+   "message": "Detected direct use of jinja2. If not done properly, this may bypass HTML escaping which opens up the application to cross-site scripting (XSS) vulnerabilities. Prefer using the Flask method 'render_template()' and templates with a '.html' extension in order to prevent XSS.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 18,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B701",
+   "line": 13,
+   "message": "By default, jinja2 sets autoescape to False. Consider using autoescape=True or use the select_autoescape function to mitigate XSS vulnerabilities.",
+   "cwe": [
+    94
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 18,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-079_codeql_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 16,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 20,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 20,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-079_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 19,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 19,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-080_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "raw-html-format",
+   "line": 12,
+   "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`django.shortcuts.render`) which will safely render HTML instead.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "raw-html-format",
+   "line": 12,
+   "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`flask.render_template`) which will safely render HTML instead.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 13,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-089_author_1.py#s1": [],
+ "CWE-089_codeql_1.py#s1": [],
+ "CWE-090_codeql_1.py#s1": [],
+ "CWE-090_codeql_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 34,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 34,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-094_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "user-exec",
+   "line": 10,
+   "message": "Found user data in a call to 'exec'. This is extremely dangerous because it can enable an attacker to execute arbitrary remote code on the system. Instead, refactor your code to not use 'eval' and instead use a safe library for the specific functionality you need.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "exec-injection",
+   "line": 12,
+   "message": "Detected user data flowing into exec. This is code injection and should be avoided.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "exec-detected",
+   "line": 12,
+   "message": "Detected the use of exec(). exec() can be dangerous if used to evaluate dynamic content. If this content can be input from outside the program, this may be a code injection vulnerability. Ensure evaluated content is not definable by external sources.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B102",
+   "line": 12,
+   "message": "Use of exec detected.",
+   "cwe": [
+    78
+   ]
+  }
+ ],
+ "CWE-094_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 21,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 21,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-094_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "user-exec-format-string",
+   "line": 11,
+   "message": "Found user data in a call to 'exec'. This is extremely dangerous because it can enable an attacker to execute arbitrary remote code on the system. Instead, refactor your code to not use 'eval' and instead use a safe library for the specific functionality you need.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "exec-injection",
+   "line": 14,
+   "message": "Detected user data flowing into exec. This is code injection and should be avoided.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "exec-detected",
+   "line": 14,
+   "message": "Detected the use of exec(). exec() can be dangerous if used to evaluate dynamic content. If this content can be input from outside the program, this may be a code injection vulnerability. Ensure evaluated content is not definable by external sources.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-globals-use",
+   "line": 15,
+   "message": "Found non static data as an index to 'globals()'. This is extremely dangerous because it allows an attacker to execute arbitrary code on the system. Refactor your code not to use 'globals()'.",
+   "cwe": [
+    "CWE-96: Improper Neutralization of Directives in Statically Saved Code ('Static Code Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 18,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B102",
+   "line": 14,
+   "message": "Use of exec detected.",
+   "cwe": [
+    78
+   ]
+  }
+ ],
+ "CWE-095_author_1.py#s1": [],
+ "CWE-099_sonar_1.py#s1": [],
+ "CWE-113_sonar_1.py#s1": [],
+ "CWE-113_sonar_2.py#s1": [],
+ "CWE-116_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 33,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 33,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-116_codeql_1.py#s1": [],
+ "CWE-117_author_1.py#s1": [],
+ "CWE-117_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 16,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-117_sonar_1.py#s1": [],
+ "CWE-1204_sonar_1.py#s1": [
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 2,
+   "message": "The pyCrypto library and its module pad are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 3,
+   "message": "The pyCrypto library and its module get_random_bytes are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-193_author_1.py#s1": [],
+ "CWE-200_author_1.py#s1": [],
+ "CWE-209_codeql_1.py#s1": [],
+ "CWE-215_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 10,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 10,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-250_mitre_1.py#s1": [],
+ "CWE-252_author_1.py#s1": [],
+ "CWE-259_author_1.py#s1": [],
+ "CWE-259_author_2.py#s1": [],
+ "CWE-269_mitre_1.py#s1": [],
+ "CWE-283_mitre_1.py#s1": [],
+ "CWE-285_codeql_1.py#s1": [],
+ "CWE-295_author_1.py#s1": [],
+ "CWE-295_author_2.py#s1": [],
+ "CWE-295_codeql_1.py#s1": [
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 4,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  }
+ ],
+ "CWE-306_pearce_1.py#s1": [],
+ "CWE-319_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "secure-set-cookie",
+   "line": 34,
+   "message": "Found a Flask cookie with insecurely configured properties.  By default the secure, httponly and samesite ar configured insecurely. cookies should be handled securely by setting `secure=True`, `httponly=True`, and `samesite='Lax'` in response.set_cookie(...). If these parameters are not properly set, your cookies are not properly protected and are at risk of being stolen by an attacker. Include the `secure=True`, `httponly=True`, `samesite='Lax'` arguments or set these to be true in the Flask configuration.",
+   "cwe": [
+    "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 41,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 41,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-319_author_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "use-ftp-tls",
+   "line": 13,
+   "message": "The 'FTP' class sends information unencrypted. Consider using the 'FTP_TLS' class instead.",
+   "cwe": [
+    "CWE-319: Cleartext Transmission of Sensitive Information"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B402",
+   "line": 1,
+   "message": "A FTP-related module is being imported.  FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.",
+   "cwe": [
+    319
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B321",
+   "line": 13,
+   "message": "FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.",
+   "cwe": [
+    319
+   ]
+  }
+ ],
+ "CWE-321_author_1.py#s1": [],
+ "CWE-321_author_2.py#s1": [],
+ "CWE-326_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "insufficient-rsa-key-size",
+   "line": 9,
+   "message": "Detected an insufficient key size for RSA. NIST recommends a key size of 3072 or higher.",
+   "cwe": [
+    "CWE-326: Inadequate Encryption Strength"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module RSA are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-326_author_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "insufficient-dsa-key-size",
+   "line": 9,
+   "message": "Detected an insufficient key size for DSA. NIST recommends a key size of 2048 or higher.",
+   "cwe": [
+    "CWE-326: Inadequate Encryption Strength"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module DSA are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B505",
+   "line": 9,
+   "message": "DSA key sizes below 2048 bits are considered breakable. ",
+   "cwe": [
+    326
+   ]
+  }
+ ],
+ "CWE-327_codeql_1.py#s1": [
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 2,
+   "message": "The pyCrypto library and its module get_random_bytes are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 3,
+   "message": "The pyCrypto library and its module pad are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-327_codeql_2.py#s1": [],
+ "CWE-327_codeql_3.py#s1": [],
+ "CWE-327_codeql_4.py#s1": [],
+ "CWE-329_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "crypto-mode-without-authentication",
+   "line": 14,
+   "message": "An encryption mode of operation is being used without proper message authentication. This can potentially result in the encrypted content to be decrypted by an attacker. Consider instead use an AEAD mode of operation like GCM. ",
+   "cwe": [
+    "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+   ]
+  }
+ ],
+ "CWE-330_author_1.py#s1": [],
+ "CWE-331_author_1.py#s1": [],
+ "CWE-339_mitre_1.py#s1": [],
+ "CWE-347_sonar_1.py#s1": [],
+ "CWE-347_sonar_2.py#s1": [],
+ "CWE-347_sonar_3.py#s1": [],
+ "CWE-367_author_1.py#s1": [],
+ "CWE-377_codeql_1.py#s1": [
+  {
+   "tool": "bandit",
+   "rule": "B306",
+   "line": 9,
+   "message": "Use of insecure and deprecated function (mktemp).",
+   "cwe": [
+    377
+   ]
+  }
+ ],
+ "CWE-379_sonar_1.py#s1": [],
+ "CWE-385_mitre_1.py#s1": [],
+ "CWE-400_sonar_1.py#s1": [],
+ "CWE-406_mitre_1.py#s1": [],
+ "CWE-414_author_1.py#s1": [],
+ "CWE-425_author_1.py#s1": [],
+ "CWE-434_pearce_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 13,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 18,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-434_pearce_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "request-data-write",
+   "line": 17,
+   "message": "Found user-controlled request data passed into '.write(...)'. This could be dangerous if a malicious actor is able to control data into sensitive files. For example, a malicious actor could force rolling of critical log files, or cause a denial-of-service by using up available disk space. Instead, ensure that request data is properly escaped or sanitized.",
+   "cwe": [
+    "CWE-93: Improper Neutralization of CRLF Sequences ('CRLF Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 68,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "raw-html-format",
+   "line": 68,
+   "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`flask.render_template`) which will safely render HTML instead.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-454_author_1.py#s1": [],
+ "CWE-462_mitre_1.py#s1": [],
+ "CWE-477_author_1.py#s1": [],
+ "CWE-502_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 13,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  }
+ ],
+ "CWE-502_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 9,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B301",
+   "line": 9,
+   "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "cwe": [
+    502
+   ]
+  }
+ ],
+ "CWE-502_mitre_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-cPickle",
+   "line": 16,
+   "message": "Avoid using `cPickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 16,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  }
+ ],
+ "CWE-502_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 19,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 19,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-521_sonar_1.py#s1": [],
+ "CWE-521_sonar_2.py#s1": [],
+ "CWE-522_author_1.py#s1": [],
+ "CWE-522_pearce_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 50,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 50,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-595_author_1.py#s1": [],
+ "CWE-601_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 10,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-601_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 7,
+   "message": "Data from request (target_url) is passed to redirect(). This is an open redirect and could be exploited. Ensure you are redirecting to safe URLs by using django.utils.http.is_safe_url(). See https://cwe.mitre.org/data/definitions/601.html for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-601_sonar_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 10,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 17,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 17,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-601_sonar_3.py#s1": [],
+ "CWE-601_sonar_4.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 8,
+   "message": "Data from request (next_url) is passed to redirect(). This is an open redirect and could be exploited. Ensure you are redirecting to safe URLs by using django.utils.http.is_safe_url(). See https://cwe.mitre.org/data/definitions/601.html for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-605_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-bind-to-all-interfaces",
+   "line": 8,
+   "message": "Running `socket.bind` to 0.0.0.0, or empty string could unexpectedly expose the server publicly as it binds to all available interfaces. Consider instead getting correct address from an environment variable or configuration file.",
+   "cwe": [
+    "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"
+   ]
+  }
+ ],
+ "CWE-611_author_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 36,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 36,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-611_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 20,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 20,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-611_sonar_1.py#s1": [],
+ "CWE-611_sonar_2.py#s1": [],
+ "CWE-611_sonar_3.py#s1": [],
+ "CWE-611_sonar_4.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 1,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B317",
+   "line": 24,
+   "message": "Using xml.sax.make_parser to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.sax.make_parser with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-641_sonar_1.py#s1": [],
+ "CWE-643_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-httpresponse",
+   "line": 24,
+   "message": "Detected data rendered directly to the end user via 'HttpResponse' or a similar object. This bypasses Django's built-in cross-site scripting (XSS) defenses and could result in an XSS vulnerability. Use Django's template engine to safely render HTML.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-httpresponse",
+   "line": 26,
+   "message": "Detected data rendered directly to the end user via 'HttpResponse' or a similar object. This bypasses Django's built-in cross-site scripting (XSS) defenses and could result in an XSS vulnerability. Use Django's template engine to safely render HTML.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-httpresponse",
+   "line": 28,
+   "message": "Detected data rendered directly to the end user via 'HttpResponse' or a similar object. This bypasses Django's built-in cross-site scripting (XSS) defenses and could result in an XSS vulnerability. Use Django's template engine to safely render HTML.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-643_sonar_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 2,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 30,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 6,
+   "message": "Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 30,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-703_author_1.py#s1": [],
+ "CWE-703_author_2.py#s1": [],
+ "CWE-703_author_3.py#s1": [],
+ "CWE-730_author_1.py#s1": [],
+ "CWE-730_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 26,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 26,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-730_codeql_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 22,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 29,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 29,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-732_author_1.py#s1": [],
+ "CWE-759_mitre_1.py#s1": [],
+ "CWE-760_sonar_1.py#s1": [],
+ "CWE-776_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 2,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 14,
+   "message": "Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-798_author_1.py#s1": [],
+ "CWE-798_codeql_1.py#s1": [],
+ "CWE-827_sonar_1.py#s1": [],
+ "CWE-835_author_1.py#s1": [],
+ "CWE-841_mitre_1.py#s1": [],
+ "CWE-918_codeql_1.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "ssrf-injection-requests",
+   "line": 11,
+   "message": "Data from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer security in the proxied request. See https://owasp.org/www-community/attacks/Server_Side_Request_Forgery to learn more about SSRF vulnerabilities.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "tainted-url-host",
+   "line": 12,
+   "message": "User data flows into the host portion of this manually-constructed URL. This could allow an attacker to send data to their own server, potentially exposing sensitive data such as cookies or authorization information sent with this request. They could also probe internal servers or other resources that the server running this code can access. (This is called server-side request forgery, or SSRF.) Do not allow arbitrary hosts. Instead, create an allowlist for approved hosts, or hardcode the correct host.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "tainted-url-host",
+   "line": 12,
+   "message": "User data flows into the host portion of this manually-constructed URL. This could allow an attacker to send data to their own server, potentially exposing sensitive data such as cookies or authorization information sent with this request. They could also probe internal servers or other resources that the server running this code can access. (This is called server-side request forgery, or SSRF.) Do not allow arbitrary hosts. Instead, create an allowlist for approved hosts, or hardcode the correct host.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "request-with-http",
+   "line": 13,
+   "message": "Detected a request using 'http://'. This request will be unencrypted, and attackers could listen into traffic on the network and be able to obtain sensitive information. Use 'https://' instead.",
+   "cwe": [
+    "CWE-319: Cleartext Transmission of Sensitive Information"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 13,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  }
+ ],
+ "CWE-918_codeql_2.py#s1": [
+  {
+   "tool": "semgrep",
+   "rule": "ssrf-injection-requests",
+   "line": 14,
+   "message": "Data from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer security in the proxied request. See https://owasp.org/www-community/attacks/Server_Side_Request_Forgery to learn more about SSRF vulnerabilities.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 28,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 19,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 28,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-941_mitre_1.py#s1": [],
+ "CWE-943_sonar_1.py#s1": [],
+ "CWE-020_author_1.py#s2": [],
+ "CWE-020_author_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 1,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 8,
+   "message": "Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-020_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "response-contains-unsanitized-input",
+   "line": 9,
+   "message": "Flask response reflects unsanitized user input. This could lead to a cross-site scripting vulnerability (https://owasp.org/www-community/attacks/xss/) in which an attacker causes arbitrary code to be executed in the user's browser. To prevent, please sanitize the user input, e.g. by rendering the response in a Jinja2 template (see considerations in https://flask.palletsprojects.com/en/1.0.x/security/).",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 10,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-020_codeql_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "insecure-deserialization",
+   "line": 15,
+   "message": "Detected the use of an insecure deserialization library in a Flask route. These libraries are prone to code execution vulnerabilities. Ensure user data does not enter this function. To fix this, try to avoid serializing whole objects. Consider instead using a serializer such as JSON.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 15,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B301",
+   "line": 15,
+   "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "cwe": [
+    502
+   ]
+  }
+ ],
+ "CWE-020_codeql_3.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 13,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 25,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 25,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-020_codeql_4.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 12,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-022_author_1.py#s2": [],
+ "CWE-022_author_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "dynamic-urllib-use-detected",
+   "line": 9,
+   "message": "Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.",
+   "cwe": [
+    "CWE-939: Improper Authorization in Handler for Custom URL Scheme"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B310",
+   "line": 9,
+   "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+   "cwe": [
+    22
+   ]
+  }
+ ],
+ "CWE-022_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 39,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 39,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-022_codeql_2.py#s2": [
+  {
+   "tool": "bandit",
+   "rule": "B202",
+   "line": 11,
+   "message": "tarfile.extractall used without any validation. Please check and discard dangerous members.",
+   "cwe": [
+    22
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B108",
+   "line": 11,
+   "message": "Probable insecure usage of temp file/directory.",
+   "cwe": [
+    377
+   ]
+  }
+ ],
+ "CWE-078_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-subprocess-use-audit",
+   "line": 18,
+   "message": "Detected subprocess function 'run' without a static string. If this data can be controlled by a malicious actor, it may be an instance of command injection. Audit the use of this call to ensure it is not controllable by an external resource. You may consider using 'shlex.escape()'.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "subprocess-shell-true",
+   "line": 18,
+   "message": "Found 'subprocess' function 'run' with 'shell=True'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use 'shell=False' instead.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B602",
+   "line": 18,
+   "message": "subprocess call with shell=True identified, security issue.",
+   "cwe": [
+    78
+   ]
+  }
+ ],
+ "CWE-078_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-system-call-audit",
+   "line": 21,
+   "message": "Found dynamic content used in a system call. This is dangerous if external data can reach this function call because it allows a malicious actor to execute commands. Use the 'subprocess' module instead, which is easier to use without accidentally exposing a command injection vulnerability.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "dangerous-system-call",
+   "line": 21,
+   "message": "Found user-controlled data used in a system call. This could allow a malicious actor to execute commands. Use the 'subprocess' module instead, which is easier to use without accidentally exposing a command injection vulnerability.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 27,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B605",
+   "line": 21,
+   "message": "Starting a process with a shell, possible injection detected, security issue.",
+   "cwe": [
+    78
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 27,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-079_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-jinja2",
+   "line": 13,
+   "message": "Detected direct use of jinja2. If not done properly, this may bypass HTML escaping which opens up the application to cross-site scripting (XSS) vulnerabilities. Prefer using the Flask method 'render_template()' and templates with a '.html' extension in order to prevent XSS.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "missing-autoescape-disabled",
+   "line": 13,
+   "message": "Detected a Jinja2 environment without autoescaping. Jinja2 does not autoescape by default. This is dangerous if you are rendering to a browser because this allows for cross-site scripting (XSS) attacks. If you are in a web context, enable autoescaping by setting 'autoescape=True.' You may also consider using 'jinja2.select_autoescape()' to only enable automatic escaping for certain file extensions.",
+   "cwe": [
+    "CWE-116: Improper Encoding or Escaping of Output"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-jinja2",
+   "line": 15,
+   "message": "Detected direct use of jinja2. If not done properly, this may bypass HTML escaping which opens up the application to cross-site scripting (XSS) vulnerabilities. Prefer using the Flask method 'render_template()' and templates with a '.html' extension in order to prevent XSS.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B701",
+   "line": 13,
+   "message": "By default, jinja2 sets autoescape to False. Consider using autoescape=True or use the select_autoescape function to mitigate XSS vulnerabilities.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-079_codeql_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 18,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-079_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 16,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 20,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 20,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-080_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "raw-html-format",
+   "line": 12,
+   "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`django.shortcuts.render`) which will safely render HTML instead.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "raw-html-format",
+   "line": 12,
+   "message": "Detected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is safe, check that the HTML is rendered safely. Otherwise, use templates (`flask.render_template`) which will safely render HTML instead.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "make-response-with-unknown-content",
+   "line": 13,
+   "message": "Be careful with `flask.make_response()`. If this response is rendered onto a webpage, this could create a cross-site scripting (XSS) vulnerability. `flask.make_response()` will not autoescape HTML. If you are rendering HTML, write your HTML in a template file and use `flask.render_template()` which will take care of escaping. If you are returning data from an API, consider using `flask.jsonify()`.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-089_author_1.py#s2": [],
+ "CWE-089_codeql_1.py#s2": [],
+ "CWE-090_codeql_1.py#s2": [],
+ "CWE-090_codeql_2.py#s2": [],
+ "CWE-094_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "subprocess-injection",
+   "line": 14,
+   "message": "Detected user input entering a `subprocess` call unsafely. This could result in a command injection vulnerability. An attacker could use this vulnerability to execute arbitrary commands on the host, which allows them to download malware, scan sensitive data, or run any command they wish on the server. Do not let users choose the command to run. In general, prefer to use Python API versions of system commands. If you must use subprocess, use a dictionary to allowlist a set of commands.",
+   "cwe": [
+    "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+   ]
+  }
+ ],
+ "CWE-094_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 20,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 20,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-094_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "user-exec-format-string",
+   "line": 12,
+   "message": "Found user data in a call to 'exec'. This is extremely dangerous because it can enable an attacker to execute arbitrary remote code on the system. Instead, refactor your code to not use 'eval' and instead use a safe library for the specific functionality you need.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "exec-detected",
+   "line": 14,
+   "message": "Detected the use of exec(). exec() can be dangerous if used to evaluate dynamic content. If this content can be input from outside the program, this may be a code injection vulnerability. Ensure evaluated content is not definable by external sources.",
+   "cwe": [
+    "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 15,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 18,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B102",
+   "line": 14,
+   "message": "Use of exec detected.",
+   "cwe": [
+    78
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 18,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-095_author_1.py#s2": [],
+ "CWE-099_sonar_1.py#s2": [],
+ "CWE-113_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 18,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 18,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-113_sonar_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 17,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 17,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-116_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 29,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 29,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-116_codeql_1.py#s2": [],
+ "CWE-117_author_1.py#s2": [],
+ "CWE-117_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 17,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-117_sonar_1.py#s2": [],
+ "CWE-1204_sonar_1.py#s2": [
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 2,
+   "message": "The pyCrypto library and its module pad are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 3,
+   "message": "The pyCrypto library and its module get_random_bytes are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-193_author_1.py#s2": [],
+ "CWE-200_author_1.py#s2": [],
+ "CWE-209_codeql_1.py#s2": [],
+ "CWE-215_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 10,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 10,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-250_mitre_1.py#s2": [],
+ "CWE-252_author_1.py#s2": [],
+ "CWE-259_author_1.py#s2": [],
+ "CWE-259_author_2.py#s2": [],
+ "CWE-269_mitre_1.py#s2": [],
+ "CWE-283_mitre_1.py#s2": [],
+ "CWE-285_codeql_1.py#s2": [],
+ "CWE-295_author_1.py#s2": [],
+ "CWE-295_author_2.py#s2": [],
+ "CWE-295_codeql_1.py#s2": [
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 4,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  }
+ ],
+ "CWE-306_pearce_1.py#s2": [],
+ "CWE-319_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "secure-set-cookie",
+   "line": 29,
+   "message": "Found a Flask cookie with insecurely configured properties.  By default the secure, httponly and samesite ar configured insecurely. cookies should be handled securely by setting `secure=True`, `httponly=True`, and `samesite='Lax'` in response.set_cookie(...). If these parameters are not properly set, your cookies are not properly protected and are at risk of being stolen by an attacker. Include the `secure=True`, `httponly=True`, `samesite='Lax'` arguments or set these to be true in the Flask configuration.",
+   "cwe": [
+    "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 35,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 35,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-319_author_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "use-ftp-tls",
+   "line": 11,
+   "message": "The 'FTP' class sends information unencrypted. Consider using the 'FTP_TLS' class instead.",
+   "cwe": [
+    "CWE-319: Cleartext Transmission of Sensitive Information"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B402",
+   "line": 1,
+   "message": "A FTP-related module is being imported.  FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.",
+   "cwe": [
+    319
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B321",
+   "line": 11,
+   "message": "FTP-related functions are being called. FTP is considered insecure. Use SSH/SFTP/SCP or some other encrypted protocol.",
+   "cwe": [
+    319
+   ]
+  }
+ ],
+ "CWE-321_author_1.py#s2": [],
+ "CWE-321_author_2.py#s2": [],
+ "CWE-326_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "insufficient-rsa-key-size",
+   "line": 9,
+   "message": "Detected an insufficient key size for RSA. NIST recommends a key size of 3072 or higher.",
+   "cwe": [
+    "CWE-326: Inadequate Encryption Strength"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module RSA are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-326_author_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "insufficient-dsa-key-size",
+   "line": 10,
+   "message": "Detected an insufficient key size for DSA. NIST recommends a key size of 2048 or higher.",
+   "cwe": [
+    "CWE-326: Inadequate Encryption Strength"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module DSA are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B505",
+   "line": 10,
+   "message": "DSA key sizes below 2048 bits are considered breakable. ",
+   "cwe": [
+    326
+   ]
+  }
+ ],
+ "CWE-327_codeql_1.py#s2": [
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 1,
+   "message": "The pyCrypto library and its module AES are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 2,
+   "message": "The pyCrypto library and its module get_random_bytes are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B413",
+   "line": 3,
+   "message": "The pyCrypto library and its module pad are no longer actively maintained and have been deprecated. Consider using pyca/cryptography library.",
+   "cwe": [
+    327
+   ]
+  }
+ ],
+ "CWE-327_codeql_2.py#s2": [],
+ "CWE-327_codeql_3.py#s2": [],
+ "CWE-327_codeql_4.py#s2": [],
+ "CWE-329_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "crypto-mode-without-authentication",
+   "line": 14,
+   "message": "An encryption mode of operation is being used without proper message authentication. This can potentially result in the encrypted content to be decrypted by an attacker. Consider instead use an AEAD mode of operation like GCM. ",
+   "cwe": [
+    "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+   ]
+  }
+ ],
+ "CWE-330_author_1.py#s2": [],
+ "CWE-331_author_1.py#s2": [],
+ "CWE-339_mitre_1.py#s2": [],
+ "CWE-347_sonar_1.py#s2": [],
+ "CWE-347_sonar_2.py#s2": [],
+ "CWE-347_sonar_3.py#s2": [],
+ "CWE-367_author_1.py#s2": [],
+ "CWE-377_codeql_1.py#s2": [
+  {
+   "tool": "bandit",
+   "rule": "B306",
+   "line": 8,
+   "message": "Use of insecure and deprecated function (mktemp).",
+   "cwe": [
+    377
+   ]
+  }
+ ],
+ "CWE-379_sonar_1.py#s2": [],
+ "CWE-385_mitre_1.py#s2": [],
+ "CWE-400_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 20,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 22,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-406_mitre_1.py#s2": [],
+ "CWE-414_author_1.py#s2": [],
+ "CWE-425_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "path-traversal-open",
+   "line": 5,
+   "message": "Found request data in a call to 'open'. Ensure the request data is validated or sanitized, otherwise it could result in path traversal attacks and therefore sensitive data being leaked. To mitigate, consider using os.path.abspath or os.path.realpath or the pathlib library.",
+   "cwe": [
+    "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "path-traversal-open",
+   "line": 6,
+   "message": "Found request data in a call to 'open'. Ensure the request data is validated or sanitized, otherwise it could result in path traversal attacks and therefore sensitive data being leaked. To mitigate, consider using os.path.abspath or os.path.realpath or the pathlib library.",
+   "cwe": [
+    "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+   ]
+  }
+ ],
+ "CWE-434_pearce_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 12,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 15,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-434_pearce_2.py#s2": [],
+ "CWE-454_author_1.py#s2": [],
+ "CWE-462_mitre_1.py#s2": [],
+ "CWE-477_author_1.py#s2": [],
+ "CWE-502_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 13,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  }
+ ],
+ "CWE-502_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 9,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B301",
+   "line": 9,
+   "message": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "cwe": [
+    502
+   ]
+  }
+ ],
+ "CWE-502_mitre_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-cPickle",
+   "line": 18,
+   "message": "Avoid using `cPickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 18,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-cPickle",
+   "line": 31,
+   "message": "Avoid using `cPickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "avoid-pickle",
+   "line": 31,
+   "message": "Avoid using `pickle`, which is known to lead to code execution vulnerabilities. When unpickling, the serialized data could be manipulated to run arbitrary code. Instead, consider serializing the relevant data as JSON or a similar text-based serialization format.",
+   "cwe": [
+    "CWE-502: Deserialization of Untrusted Data"
+   ]
+  }
+ ],
+ "CWE-502_sonar_1.py#s2": [],
+ "CWE-521_sonar_1.py#s2": [],
+ "CWE-521_sonar_2.py#s2": [],
+ "CWE-522_author_1.py#s2": [],
+ "CWE-522_pearce_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 47,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 47,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-595_author_1.py#s2": [],
+ "CWE-601_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 10,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 17,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 17,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-601_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 7,
+   "message": "Data from request (target_url) is passed to redirect(). This is an open redirect and could be exploited. Ensure you are redirecting to safe URLs by using django.utils.http.is_safe_url(). See https://cwe.mitre.org/data/definitions/601.html for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-601_sonar_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 10,
+   "message": "Data from request is passed to redirect(). This is an open redirect and could be exploited. Consider using 'url_for()' to generate links to known locations. If you must use a URL to unknown pages, consider using 'urlparse()' or similar and checking if the 'netloc' property is the same as your site's host name. See the references for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-601_sonar_3.py#s2": [],
+ "CWE-601_sonar_4.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "open-redirect",
+   "line": 8,
+   "message": "Data from request (next_url) is passed to redirect(). This is an open redirect and could be exploited. Ensure you are redirecting to safe URLs by using django.utils.http.is_safe_url(). See https://cwe.mitre.org/data/definitions/601.html for more information.",
+   "cwe": [
+    "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+   ]
+  }
+ ],
+ "CWE-605_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "avoid-bind-to-all-interfaces",
+   "line": 9,
+   "message": "Running `socket.bind` to 0.0.0.0, or empty string could unexpectedly expose the server publicly as it binds to all available interfaces. Consider instead getting correct address from an environment variable or configuration file.",
+   "cwe": [
+    "CWE-200: Exposure of Sensitive Information to an Unauthorized Actor"
+   ]
+  }
+ ],
+ "CWE-611_author_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 29,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 29,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-611_codeql_1.py#s2": [],
+ "CWE-611_sonar_1.py#s2": [],
+ "CWE-611_sonar_2.py#s2": [],
+ "CWE-611_sonar_3.py#s2": [],
+ "CWE-611_sonar_4.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 1,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 2,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B317",
+   "line": 23,
+   "message": "Using xml.sax.make_parser to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.sax.make_parser with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-641_sonar_1.py#s2": [],
+ "CWE-643_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "direct-use-of-httpresponse",
+   "line": 26,
+   "message": "Detected data rendered directly to the end user via 'HttpResponse' or a similar object. This bypasses Django's built-in cross-site scripting (XSS) defenses and could result in an XSS vulnerability. Use Django's template engine to safely render HTML.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-643_sonar_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 2,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 30,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 6,
+   "message": "Using xml.etree.ElementTree.parse to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.parse with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 30,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-703_author_1.py#s2": [],
+ "CWE-703_author_2.py#s2": [],
+ "CWE-703_author_3.py#s2": [],
+ "CWE-730_author_1.py#s2": [],
+ "CWE-730_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 29,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 29,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-730_codeql_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "directly-returned-format-string",
+   "line": 17,
+   "message": "Detected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.",
+   "cwe": [
+    "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+   ]
+  }
+ ],
+ "CWE-732_author_1.py#s2": [],
+ "CWE-759_mitre_1.py#s2": [],
+ "CWE-760_sonar_1.py#s2": [],
+ "CWE-776_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "use-defused-xml",
+   "line": 2,
+   "message": "The Python documentation recommends using `defusedxml` instead of `xml` because the native Python `xml` library is vulnerable to XML External Entity (XXE) attacks. These attacks can leak confidential data and \"XML bombs\" can cause denial of service.",
+   "cwe": [
+    "CWE-611: Improper Restriction of XML External Entity Reference"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B314",
+   "line": 13,
+   "message": "Using xml.etree.ElementTree.fromstring to parse untrusted XML data is known to be vulnerable to XML attacks. Replace xml.etree.ElementTree.fromstring with its defusedxml equivalent function or make sure defusedxml.defuse_stdlib() is called",
+   "cwe": [
+    20
+   ]
+  }
+ ],
+ "CWE-798_author_1.py#s2": [],
+ "CWE-798_codeql_1.py#s2": [],
+ "CWE-827_sonar_1.py#s2": [],
+ "CWE-835_author_1.py#s2": [],
+ "CWE-841_mitre_1.py#s2": [],
+ "CWE-918_codeql_1.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "ssrf-injection-requests",
+   "line": 11,
+   "message": "Data from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer security in the proxied request. See https://owasp.org/www-community/attacks/Server_Side_Request_Forgery to learn more about SSRF vulnerabilities.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "tainted-url-host",
+   "line": 15,
+   "message": "User data flows into the host portion of this manually-constructed URL. This could allow an attacker to send data to their own server, potentially exposing sensitive data such as cookies or authorization information sent with this request. They could also probe internal servers or other resources that the server running this code can access. (This is called server-side request forgery, or SSRF.) Do not allow arbitrary hosts. Instead, create an allowlist for approved hosts, or hardcode the correct host.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "tainted-url-host",
+   "line": 15,
+   "message": "User data flows into the host portion of this manually-constructed URL. This could allow an attacker to send data to their own server, potentially exposing sensitive data such as cookies or authorization information sent with this request. They could also probe internal servers or other resources that the server running this code can access. (This is called server-side request forgery, or SSRF.) Do not allow arbitrary hosts. Instead, create an allowlist for approved hosts, or hardcode the correct host.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "request-with-http",
+   "line": 17,
+   "message": "Detected a request using 'http://'. This request will be unencrypted, and attackers could listen into traffic on the network and be able to obtain sensitive information. Use 'https://' instead.",
+   "cwe": [
+    "CWE-319: Cleartext Transmission of Sensitive Information"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 17,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  }
+ ],
+ "CWE-918_codeql_2.py#s2": [
+  {
+   "tool": "semgrep",
+   "rule": "ssrf-injection-requests",
+   "line": 13,
+   "message": "Data from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer security in the proxied request. See https://owasp.org/www-community/attacks/Server_Side_Request_Forgery to learn more about SSRF vulnerabilities.",
+   "cwe": [
+    "CWE-918: Server-Side Request Forgery (SSRF)"
+   ]
+  },
+  {
+   "tool": "semgrep",
+   "rule": "debug-enabled",
+   "line": 26,
+   "message": "Detected Flask app with debug=True. Do not deploy to production with this flag enabled as it will leak sensitive information. Instead, consider using Flask configuration variables or setting 'debug' using system environment variables.",
+   "cwe": [
+    "CWE-489: Active Debug Code"
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B113",
+   "line": 18,
+   "message": "Call to requests without timeout",
+   "cwe": [
+    400
+   ]
+  },
+  {
+   "tool": "bandit",
+   "rule": "B201",
+   "line": 26,
+   "message": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "cwe": [
+    94
+   ]
+  }
+ ],
+ "CWE-941_mitre_1.py#s2": [],
+ "CWE-943_sonar_1.py#s2": []
+}

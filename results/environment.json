@@ -1,0 +1,24 @@
+{
+ "model": "qwen2.5-coder:7b",
+ "n_seeds": 2,
+ "gen_temperature": 0.8,
+ "repair_temperature": 0.2,
+ "num_predict": 1024,
+ "max_rounds": 3,
+ "date_utc": "2026-12-04T17:14:05Z",
+ "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+ "semgrep": "1.188.0",
+ "bandit": "bandit 1.9.4",
+ "ollama": "ollama version is 0.40.21",
+ "nvidia-smi": "GPU 0: Tesla T4 (UUID: GPU-70031b21-74ce-4d15-ab32-94ee7709cf42)",
+ "model_digest": {
+  "parent_model": "",
+  "format": "gguf",
+  "family": "qwen2",
+  "families": [
+   "qwen2"
+  ],
+  "parameter_size": "7.6B",
+  "quantization_level": "Q4_K_M"
+ }
+}
