@@ -5,7 +5,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 pip install -q -r requirements.txt
-mkdir -p work && cd work
+# work outside the git checkout: Semgrep skips git-ignored paths inside a repository
+WORKDIR="${TMPDIR:-/tmp}/llm-vuln-repair-work"
+mkdir -p "$WORKDIR" && cd "$WORKDIR"
 export WORK="$PWD"
 # pinned Semgrep ruleset, Python security subset (needed for the re-scan in sensitivity.py)
 if [ ! -d rules ]; then
@@ -25,6 +27,7 @@ python "$ROOT/analyze.py" results          # pre-registered H1-H3 -> results/ana
 python "$ROOT/sensitivity.py" results      # exploratory re-scan    -> results/sensitivity.json
 python "$ROOT/figures.py" results figures  # Fig. 1-2
 python "$ROOT/manual_review.py" results     # manual review summary
+echo "Outputs: $WORKDIR/results and $WORKDIR/figures"
 python - "$ROOT" <<'PY'
 import json, sys
 root = sys.argv[1]
